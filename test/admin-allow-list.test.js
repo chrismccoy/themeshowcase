@@ -115,6 +115,27 @@ describe("with no allow list", () => {
     const res = await request(appWith({})).get("/admin/login").expect(200);
     assert.ok(res.text.includes("Sign in to the dashboard."));
   });
+
+  it("keeps every admin response out of caches and search results", async () => {
+    const app = appWith({});
+    for (const url of ["/admin/login", "/admin", "/admin/nope", "/media/tmp/missing.png"]) {
+      const res = await request(app).get(url);
+      assert.equal(res.headers["cache-control"], "no-store", url);
+      assert.equal(res.headers["x-robots-tag"], "noindex", url);
+    }
+  });
+
+  it("serves the admin scripts", async () => {
+    const app = appWith({});
+    for (const url of ["/js/admin-theme-form.js", "/js/theme-form.js", "/js/screenshot.js"]) {
+      await request(app).get(url).expect(200);
+    }
+  });
+
+  it("leaves the public page indexable", async () => {
+    const res = await request(appWith({})).get("/").expect(200);
+    assert.equal(res.headers["x-robots-tag"], undefined);
+  });
 });
 
 describe("with an allow list that names this address", () => {
@@ -220,8 +241,30 @@ describe("with an allow list that does not name this address", () => {
     await request(app).post("/admin/themes").expect(403);
   });
 
+  it("refuses the admin scripts and their path variants", async () => {
+    const app = appWith(env);
+    for (const url of [
+      "/js/admin-theme-form.js",
+      "/js/theme-form.js",
+      "/js/screenshot.js",
+      "/JS/Admin-Theme-Form.js",
+      "/js/./screenshot.js",
+      "/js/%74heme-form.js",
+    ]) {
+      const res = await request(app).get(url).expect(403);
+      assert.ok(!res.text.includes("import"), url);
+    }
+  });
+
+  it("refuses temporary screenshots before checking the login", async () => {
+    const res = await request(appWith(env)).get("/media/tmp/shot.png").expect(403);
+    assert.equal(res.headers["cache-control"], "no-store");
+    assert.equal(res.headers["x-robots-tag"], "noindex");
+  });
+
   it("leaves the public page alone", async () => {
     const app = appWith(env);
+    await request(app).get("/js/main.js").expect(200);
     await request(app).get("/").expect(200);
     await request(app).get("/health").expect(200);
     await request(app).get("/media/theme/1").expect(200);

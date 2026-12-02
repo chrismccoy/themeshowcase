@@ -7,6 +7,7 @@ import { createLoginRateLimit } from "../middleware/login-rate-limit.js";
 import { requireAdmin, isSignedIn } from "../middleware/require-admin.js";
 import { notFound } from "../middleware/not-found.js";
 import { adminAllowList } from "../middleware/admin-allow-list.js";
+import { noStore } from "../middleware/no-store.js";
 import { adminLocals } from "../middleware/admin-locals.js";
 import { createAuthController } from "../controllers/admin/auth.js";
 import { createDashboardController } from "../controllers/admin/dashboard.js";
@@ -83,9 +84,12 @@ export function createAdminRouter({ config, themes, categories, capture, db }) {
     themes,
   });
 
+  const allowList = adminAllowList(config.adminAllowedIps, { brand: config.brand });
+
+  router.use(noStore);
   router.use(adminLocals(config));
 
-  router.use(adminAllowList(config.adminAllowedIps));
+  router.use(allowList);
 
   router.use(express.urlencoded({ extended: false }));
   router.use(csrf({ isProduction: config.isProduction }));
@@ -136,6 +140,7 @@ export function createAdminRouter({ config, themes, categories, capture, db }) {
   return {
     router,
     sessions,
+    allowList,
     requireSignedIn: requireAdmin(sessions),
     tempMedia: createTempMediaHandler({ tempShots }),
   };
