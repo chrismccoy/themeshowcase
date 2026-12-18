@@ -15,12 +15,21 @@ const ADMIN = {
   SESSION_SECRET: "a-secret-for-tests-that-is-32-chars-long",
 };
 
-
 const CONFIG = loadConfig(ADMIN);
 
 const THEMES = [
-  { title: "Aurora", url: "https://aurora.test", category: "Blog", imageFile: "aurora.png" },
-  { title: "Basalt", url: "https://basalt.test", category: "Portfolio", imageFile: "basalt.png" },
+  {
+    title: "Aurora",
+    url: "https://aurora.test",
+    category: "Blog",
+    imageFile: "aurora.png",
+  },
+  {
+    title: "Basalt",
+    url: "https://basalt.test",
+    category: "Portfolio",
+    imageFile: "basalt.png",
+  },
   { title: "Cinder", url: "", category: "Blog", imageFile: "missing.png" },
 ];
 
@@ -35,12 +44,22 @@ async function renderPage() {
   return installDom(res.text);
 }
 
-const activeId = () => document.querySelector('[aria-selected="true"]')?.dataset.id ?? null;
-const rowIds = () => [...document.querySelectorAll("#theme-list [role=option]")].map((el) => el.dataset.id);
+const activeId = () =>
+  document.querySelector('[aria-selected="true"]')?.dataset.id ?? null;
+const rowIds = () =>
+  [...document.querySelectorAll("#theme-list [role=option]")].map(
+    (el) => el.dataset.id,
+  );
 const el = (id) => document.getElementById(id);
 
 function key(target, k) {
-  target.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  target.dispatchEvent(
+    new window.KeyboardEvent("keydown", {
+      key: k,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
 }
 
 let clipboard;
@@ -48,7 +67,12 @@ let clipboard;
 beforeEach(async () => {
   const win = await renderPage();
   clipboard = { writeText: mock.fn(() => Promise.resolve()) };
-  startPreviewer({ root: document, win, fallbackImage: CONFIG.fallbackImage, clipboard });
+  startPreviewer({
+    root: document,
+    win,
+    fallbackImage: CONFIG.fallbackImage,
+    clipboard,
+  });
 });
 
 describe("pointer interaction", () => {
@@ -110,7 +134,11 @@ describe("keyboard interaction", () => {
   });
 
   it("prevents the page from scrolling when it handles an arrow key", () => {
-    const event = new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true });
+    const event = new window.KeyboardEvent("keydown", {
+      key: "ArrowDown",
+      bubbles: true,
+      cancelable: true,
+    });
     el("theme-list").dispatchEvent(event);
     assert.equal(event.defaultPrevented, true);
   });
@@ -119,7 +147,11 @@ describe("keyboard interaction", () => {
     const open = mock.fn();
     window.open = open;
     key(el("theme-list"), "Enter");
-    assert.deepEqual(open.mock.calls.at(-1).arguments, ["https://aurora.test", "_blank", "noopener,noreferrer"]);
+    assert.deepEqual(open.mock.calls.at(-1).arguments, [
+      "https://aurora.test",
+      "_blank",
+      "noopener,noreferrer",
+    ]);
   });
 
   it("does nothing on Enter when the active theme has no demo address", () => {
@@ -132,12 +164,19 @@ describe("keyboard interaction", () => {
 });
 
 describe("hydration", () => {
-  const boot = () => startPreviewer({ root: document, win: window, fallbackImage: CONFIG.fallbackImage });
+  const boot = () =>
+    startPreviewer({
+      root: document,
+      win: window,
+      fallbackImage: CONFIG.fallbackImage,
+    });
 
   it("hydrates an empty list rather than throwing when the state blob is unparseable", () => {
     document.getElementById("__THEMES__").textContent = "{not json";
     let store;
-    assert.doesNotThrow(() => { store = boot(); });
+    assert.doesNotThrow(() => {
+      store = boot();
+    });
     assert.deepEqual(store.getState().themes, []);
   });
 
@@ -174,7 +213,10 @@ describe("copying the demo address", () => {
     el("copy-link").click();
     await settle();
     assert.equal(clipboard.writeText.mock.callCount(), 1);
-    assert.equal(clipboard.writeText.mock.calls[0].arguments[0], "https://aurora.test");
+    assert.equal(
+      clipboard.writeText.mock.calls[0].arguments[0],
+      "https://aurora.test",
+    );
   });
 
   it("says so, then puts its own label back", async () => {
@@ -226,7 +268,10 @@ describe("a page missing a required element", () => {
 
       assert.equal(store, null);
       assert.equal(errors.mock.callCount(), 1);
-      assert.match(String(errors.mock.calls[0].arguments[0]), new RegExp(`#${id}`));
+      assert.match(
+        String(errors.mock.calls[0].arguments[0]),
+        new RegExp(`#${id}`),
+      );
 
       el("next-btn")?.click();
       assert.equal(el("theme-list").innerHTML, before);

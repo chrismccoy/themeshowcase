@@ -8,14 +8,20 @@ import { openDatabase } from "../lib/db.js";
 
 const tableNames = (db) =>
   db
-    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+    .prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
+    )
     .all()
     .map((row) => row.name);
 
 describe("openDatabase", () => {
   it("creates every table in a new database", () => {
     const db = openDatabase(":memory:");
-    assert.deepEqual(tableNames(db), ["categories", "session_revocation", "themes"]);
+    assert.deepEqual(tableNames(db), [
+      "categories",
+      "session_revocation",
+      "themes",
+    ]);
   });
 
   it("records that the schema has been applied", () => {
@@ -25,24 +31,42 @@ describe("openDatabase", () => {
 
   it("gives themes a description column", () => {
     const db = openDatabase(":memory:");
-    const columns = db.pragma("table_info(themes)").map((column) => column.name);
+    const columns = db
+      .pragma("table_info(themes)")
+      .map((column) => column.name);
     assert.ok(columns.includes("description"));
   });
 
   it("defaults a description to nothing, so a theme need not carry one", () => {
     const db = openDatabase(":memory:");
-    db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run("Blog", 1);
+    db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run(
+      "Blog",
+      1,
+    );
     db.prepare(
       "INSERT INTO themes (title, url, category_id, image_file, position, created_at)" +
-        " VALUES (?, ?, ?, ?, ?, ?)"
-    ).run("Aurora", "https://aurora.test", 1, "a.png", 1, "2026-01-01T00:00:00Z");
+        " VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(
+      "Aurora",
+      "https://aurora.test",
+      1,
+      "a.png",
+      1,
+      "2026-01-01T00:00:00Z",
+    );
 
-    assert.equal(db.prepare("SELECT description FROM themes WHERE id = 1").get().description, "");
-});
+    assert.equal(
+      db.prepare("SELECT description FROM themes WHERE id = 1").get()
+        .description,
+      "",
+    );
+  });
 
   it("gives themes a pinned column that starts at zero", () => {
     const db = openDatabase(":memory:");
-    const column = db.pragma("table_info(themes)").find((entry) => entry.name === "pinned");
+    const column = db
+      .pragma("table_info(themes)")
+      .find((entry) => entry.name === "pinned");
     assert.ok(column, "themes must have a pinned column");
     assert.equal(column.notnull, 1);
     assert.equal(column.dflt_value, "0");
@@ -60,30 +84,56 @@ describe("openDatabase", () => {
         db
           .prepare(
             "INSERT INTO themes (title, url, category_id, image_file, position, created_at)" +
-              " VALUES (?, ?, ?, ?, ?, ?)"
+              " VALUES (?, ?, ?, ?, ?, ?)",
           )
-          .run("Aurora", "https://aurora.test", 999, "a.png", 1, "2026-01-01T00:00:00Z"),
-      /FOREIGN KEY/
+          .run(
+            "Aurora",
+            "https://aurora.test",
+            999,
+            "a.png",
+            1,
+            "2026-01-01T00:00:00Z",
+          ),
+      /FOREIGN KEY/,
     );
   });
 
   it("refuses to delete a category that still holds themes", () => {
     const db = openDatabase(":memory:");
-    db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run("Blog", 1);
+    db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run(
+      "Blog",
+      1,
+    );
     db.prepare(
       "INSERT INTO themes (title, url, category_id, image_file, position, created_at)" +
-        " VALUES (?, ?, ?, ?, ?, ?)"
-    ).run("Aurora", "https://aurora.test", 1, "a.png", 1, "2026-01-01T00:00:00Z");
+        " VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(
+      "Aurora",
+      "https://aurora.test",
+      1,
+      "a.png",
+      1,
+      "2026-01-01T00:00:00Z",
+    );
 
-    assert.throws(() => db.prepare("DELETE FROM categories WHERE id = 1").run(), /FOREIGN KEY/);
+    assert.throws(
+      () => db.prepare("DELETE FROM categories WHERE id = 1").run(),
+      /FOREIGN KEY/,
+    );
   });
 
   it("refuses two categories with the same name", () => {
     const db = openDatabase(":memory:");
-    db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run("Blog", 1);
+    db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run(
+      "Blog",
+      1,
+    );
     assert.throws(
-      () => db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run("Blog", 2),
-      /UNIQUE/
+      () =>
+        db
+          .prepare("INSERT INTO categories (name, position) VALUES (?, ?)")
+          .run("Blog", 2),
+      /UNIQUE/,
     );
   });
 });
@@ -92,7 +142,7 @@ describe("openDatabase migrations", () => {
   function version1() {
     const file = path.join(
       mkdtempSync(path.join(tmpdir(), "standalone-migrate-")),
-      "themes.db"
+      "themes.db",
     );
     const db = new Database(file);
     db.exec(`
@@ -112,11 +162,21 @@ describe("openDatabase migrations", () => {
       );
       CREATE INDEX themes_category ON themes(category_id);
     `);
-    db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run("Blog", 1);
+    db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run(
+      "Blog",
+      1,
+    );
     db.prepare(
       "INSERT INTO themes (title, url, category_id, image_file, position, created_at)" +
-        " VALUES (?, ?, ?, ?, ?, ?)"
-    ).run("Aurora", "https://aurora.test", 1, "aurora.png", 1, "2026-01-01T00:00:00Z");
+        " VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(
+      "Aurora",
+      "https://aurora.test",
+      1,
+      "aurora.png",
+      1,
+      "2026-01-01T00:00:00Z",
+    );
     db.pragma("user_version = 1");
     db.close();
     return file;
@@ -125,7 +185,9 @@ describe("openDatabase migrations", () => {
   function version2() {
     const file = version1();
     const db = new Database(file);
-    db.exec("ALTER TABLE themes ADD COLUMN description TEXT NOT NULL DEFAULT ''");
+    db.exec(
+      "ALTER TABLE themes ADD COLUMN description TEXT NOT NULL DEFAULT ''",
+    );
     db.pragma("user_version = 2");
     db.close();
     return file;
@@ -133,14 +195,18 @@ describe("openDatabase migrations", () => {
 
   it("adds the description column to a database that predates it", () => {
     const db = openDatabase(version1());
-    const columns = db.pragma("table_info(themes)").map((column) => column.name);
+    const columns = db
+      .pragma("table_info(themes)")
+      .map((column) => column.name);
     assert.ok(columns.includes("description"));
     assert.equal(db.pragma("user_version", { simple: true }), 4);
   });
 
   it("keeps every row that was already there", () => {
     const db = openDatabase(version1());
-    const theme = db.prepare("SELECT title, url, image_file, description FROM themes").get();
+    const theme = db
+      .prepare("SELECT title, url, image_file, description FROM themes")
+      .get();
     assert.equal(theme.title, "Aurora");
     assert.equal(theme.url, "https://aurora.test");
     assert.equal(theme.image_file, "aurora.png");
@@ -152,12 +218,17 @@ describe("openDatabase migrations", () => {
     openDatabase(file).close();
     const db = openDatabase(file);
     assert.equal(db.pragma("user_version", { simple: true }), 4);
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM themes").get().count, 1);
+    assert.equal(
+      db.prepare("SELECT COUNT(*) AS count FROM themes").get().count,
+      1,
+    );
   });
 
   it("adds the pinned column to a version 2 database", () => {
     const db = openDatabase(version2());
-    const columns = db.pragma("table_info(themes)").map((column) => column.name);
+    const columns = db
+      .pragma("table_info(themes)")
+      .map((column) => column.name);
     assert.ok(columns.includes("pinned"));
     assert.equal(db.pragma("user_version", { simple: true }), 4);
   });
@@ -179,14 +250,20 @@ describe("openDatabase migrations", () => {
     const db = openDatabase(file);
     assert.ok(tableNames(db).includes("session_revocation"));
     assert.equal(db.pragma("user_version", { simple: true }), 4);
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM themes").get().count, 1);
+    assert.equal(
+      db.prepare("SELECT COUNT(*) AS count FROM themes").get().count,
+      1,
+    );
     db.close();
   });
 });
 
 describe("openDatabase safety", () => {
   const tempFile = () =>
-    path.join(mkdtempSync(path.join(tmpdir(), "standalone-safety-")), "themes.db");
+    path.join(
+      mkdtempSync(path.join(tmpdir(), "standalone-safety-")),
+      "themes.db",
+    );
 
   it("leaves no partial tables when the schema fails part way", () => {
     const file = tempFile();

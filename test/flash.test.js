@@ -9,12 +9,20 @@ const asRequest = (setCookie) => setCookie.split(";")[0];
 describe("createFlash", () => {
   it("carries a message there and back", () => {
     const header = asRequest(flash.setCookieHeader("Theme saved."));
-    assert.deepEqual(flash.read(header), { kind: "ok", message: "Theme saved." });
+    assert.deepEqual(flash.read(header), {
+      kind: "ok",
+      message: "Theme saved.",
+    });
   });
 
   it("carries the kind, so a refusal does not read as a success", () => {
-    const header = asRequest(flash.setCookieHeader("Still holds 3 themes.", "warn"));
-    assert.deepEqual(flash.read(header), { kind: "warn", message: "Still holds 3 themes." });
+    const header = asRequest(
+      flash.setCookieHeader("Still holds 3 themes.", "warn"),
+    );
+    assert.deepEqual(flash.read(header), {
+      kind: "warn",
+      message: "Still holds 3 themes.",
+    });
   });
 
   it("refuses a kind someone rewrote", () => {
@@ -24,7 +32,10 @@ describe("createFlash", () => {
 
   it("carries a message with punctuation and spaces intact", () => {
     const message = 'Deleted "Aurora" — 2 themes remain; 1 category is empty.';
-    assert.equal(flash.read(asRequest(flash.setCookieHeader(message))).message, message);
+    assert.equal(
+      flash.read(asRequest(flash.setCookieHeader(message))).message,
+      message,
+    );
   });
 
   it("refuses a message someone rewrote", () => {

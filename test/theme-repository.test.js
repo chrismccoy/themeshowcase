@@ -11,11 +11,13 @@ describe("createThemeRepository.list", () => {
 
   it("lists newest first when nothing is pinned", () => {
     const db = freshDb(SAMPLE);
-    db.prepare("UPDATE themes SET created_at = '2027-01-01T00:00:00.000Z' WHERE id = 3").run();
+    db.prepare(
+      "UPDATE themes SET created_at = '2027-01-01T00:00:00.000Z' WHERE id = 3",
+    ).run();
     const themes = createThemeRepository(db);
     assert.deepEqual(
       themes.list().map((theme) => theme.name),
-      ["Cinder", "Aurora", "Basalt"]
+      ["Cinder", "Aurora", "Basalt"],
     );
   });
 
@@ -24,7 +26,7 @@ describe("createThemeRepository.list", () => {
     themes.pin(3);
     assert.deepEqual(
       themes.list().map((theme) => theme.name),
-      ["Cinder", "Aurora", "Basalt"]
+      ["Cinder", "Aurora", "Basalt"],
     );
   });
 
@@ -34,7 +36,7 @@ describe("createThemeRepository.list", () => {
     const themes = createThemeRepository(db);
     assert.deepEqual(
       themes.list().map((theme) => theme.name),
-      ["Aurora", "Basalt", "Cinder"]
+      ["Aurora", "Basalt", "Cinder"],
     );
   });
 
@@ -43,7 +45,11 @@ describe("createThemeRepository.list", () => {
     themes.pin(2);
     assert.deepEqual(
       themes.list().map((theme) => [theme.name, theme.pinned]),
-      [["Basalt", true], ["Aurora", false], ["Cinder", false]]
+      [
+        ["Basalt", true],
+        ["Aurora", false],
+        ["Cinder", false],
+      ],
     );
   });
 
@@ -79,7 +85,7 @@ describe("createThemeRepository.list", () => {
     const themes = createThemeRepository(freshDb(SAMPLE));
     assert.deepEqual(
       themes.list().map((theme) => theme.category),
-      ["Blog", "Portfolio", "Blog"]
+      ["Blog", "Portfolio", "Blog"],
     );
   });
 });
@@ -118,7 +124,7 @@ describe("createThemeRepository writes", () => {
     });
     assert.deepEqual(
       themes.list().map((theme) => theme.name),
-      ["Cinder", "Dune", "Aurora", "Basalt"]
+      ["Cinder", "Dune", "Aurora", "Basalt"],
     );
     assert.equal(themes.findById(id).title, "Dune");
     assert.equal(themes.findById(id).pinned, false);
@@ -145,7 +151,7 @@ describe("createThemeRepository writes", () => {
           categoryId: 99,
           imageFile: "dune.png",
         }),
-      /FOREIGN KEY/
+      /FOREIGN KEY/,
     );
   });
 
@@ -166,7 +172,11 @@ describe("createThemeRepository writes", () => {
 
   it("keeps the existing screenshot when the update leaves it out", () => {
     const { themes } = repo();
-    themes.update(1, { title: "Aurora Two", url: "https://aurora2.test", categoryId: 1 });
+    themes.update(1, {
+      title: "Aurora Two",
+      url: "https://aurora2.test",
+      categoryId: 1,
+    });
     assert.equal(themes.findById(1).imageFile, "aurora.png");
     assert.equal(themes.findById(1).title, "Aurora Two");
   });
@@ -174,7 +184,11 @@ describe("createThemeRepository writes", () => {
   it("leaves the position alone when updating", () => {
     const { themes } = repo();
     const before = themes.findById(1).position;
-    themes.update(1, { title: "Aurora Two", url: "https://aurora2.test", categoryId: 1 });
+    themes.update(1, {
+      title: "Aurora Two",
+      url: "https://aurora2.test",
+      categoryId: 1,
+    });
     assert.equal(themes.findById(1).position, before);
   });
 
@@ -206,7 +220,10 @@ describe("createThemeRepository descriptions", () => {
       imageFile: "dune.png",
       description: "A spare theme for long reads.",
     });
-    assert.equal(themes.findById(id).description, "A spare theme for long reads.");
+    assert.equal(
+      themes.findById(id).description,
+      "A spare theme for long reads.",
+    );
   });
 
   it("leaves it empty when none is given", () => {
@@ -258,7 +275,7 @@ describe("createThemeRepository descriptions", () => {
     });
     assert.equal(
       themes.list().find((theme) => theme.id === "1").description,
-      "Bright and roomy."
+      "Bright and roomy.",
     );
   });
 });
@@ -411,8 +428,12 @@ describe("createThemeRepository.remove", () => {
         const statement = db.prepare(sql);
         if (!/FROM themes WHERE id = \?$/.test(sql)) return statement;
         return {
-          get: (...args) => (seen.push(["get", db.inTransaction]), statement.get(...args)),
-          run: (...args) => (seen.push(["run", db.inTransaction]), statement.run(...args)),
+          get: (...args) => (
+            seen.push(["get", db.inTransaction]), statement.get(...args)
+          ),
+          run: (...args) => (
+            seen.push(["run", db.inTransaction]), statement.run(...args)
+          ),
         };
       },
     };

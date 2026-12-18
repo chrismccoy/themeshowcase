@@ -34,7 +34,9 @@ beforeEach(() => {
 
 async function signIn(target = app) {
   const page = await request(target).get("/admin/login").expect(200);
-  const csrfCookie = (page.headers["set-cookie"] ?? []).map((c) => c.split(";")[0]).join("; ");
+  const csrfCookie = (page.headers["set-cookie"] ?? [])
+    .map((c) => c.split(";")[0])
+    .join("; ");
   const token = /name="_csrf" value="([^"]+)"/.exec(page.text)[1];
 
   const res = await request(target)
@@ -66,7 +68,9 @@ describe("an address nobody serves", () => {
   it("offers the way back to the previewer", async () => {
     const res = await request(app).get("/laksslaksakl").expect(404);
     const doc = new JSDOM(res.text).window.document;
-    const home = [...doc.querySelectorAll("a")].find((a) => a.getAttribute("href") === "/");
+    const home = [...doc.querySelectorAll("a")].find(
+      (a) => a.getAttribute("href") === "/",
+    );
     assert.ok(home, "there should be a link home");
   });
 
@@ -81,7 +85,11 @@ describe("an address nobody serves", () => {
   });
 
   it("answers a post to nowhere the same way", async () => {
-    await request(app).post("/laksslaksakl").type("form").send({ a: "b" }).expect(404);
+    await request(app)
+      .post("/laksslaksakl")
+      .type("form")
+      .send({ a: "b" })
+      .expect(404);
   });
 
   it("keeps the answer short for anything that did not ask for a page", async () => {
@@ -111,20 +119,30 @@ describe("an address nobody serves under the dashboard", () => {
       .set("Cookie", await signIn())
       .expect(404);
     const doc = new JSDOM(res.text).window.document;
-    const back = [...doc.querySelectorAll("a")].find((a) => a.getAttribute("href") === "/admin");
+    const back = [...doc.querySelectorAll("a")].find(
+      (a) => a.getAttribute("href") === "/admin",
+    );
     assert.ok(back, "there should be a link to the dashboard");
   });
 
   it("offers the sign in page instead when signed out", async () => {
     const res = await request(app).get("/admin/nope").expect(404);
     const doc = new JSDOM(res.text).window.document;
-    const back = [...doc.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    const back = [...doc.querySelectorAll("a")].map((a) =>
+      a.getAttribute("href"),
+    );
     assert.ok(back.includes("/admin/login"));
-    assert.ok(!back.includes("/admin"), "a signed out visitor has no dashboard to go back to");
+    assert.ok(
+      !back.includes("/admin"),
+      "a signed out visitor has no dashboard to go back to",
+    );
   });
 
   it("tells nobody outside the allow list even that much", async () => {
-    const guarded = appWith({ TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "203.0.113.4" });
+    const guarded = appWith({
+      TRUST_PROXY: "1",
+      ADMIN_ALLOWED_IPS: "203.0.113.4",
+    });
     await request(guarded).get("/admin/nope").expect(403);
   });
 });

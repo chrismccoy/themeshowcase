@@ -17,7 +17,11 @@ describe("isBlockedAddress", () => {
     "fe80::1",
   ];
 
-  const allowed = ["93.184.216.34", "8.8.8.8", "2606:2800:220:1:248:1893:25c8:1946"];
+  const allowed = [
+    "93.184.216.34",
+    "8.8.8.8",
+    "2606:2800:220:1:248:1893:25c8:1946",
+  ];
 
   blocked.forEach((ip) => {
     it(`blocks ${ip}`, () => assert.equal(isBlockedAddress(ip), true));
@@ -41,7 +45,8 @@ describe("isBlockedAddress", () => {
   ];
 
   blockedV6.forEach((ip) => {
-    it(`blocks the special IPv6 address ${ip}`, () => assert.equal(isBlockedAddress(ip), true));
+    it(`blocks the special IPv6 address ${ip}`, () =>
+      assert.equal(isBlockedAddress(ip), true));
   });
 
   const allowedV6 = ["::ffff:93.184.216.34", "64:ff9b::808:808"];
@@ -64,13 +69,16 @@ describe("isBlockedAddress", () => {
   ];
 
   reservedV4.forEach((ip) => {
-    it(`blocks the reserved address ${ip}`, () => assert.equal(isBlockedAddress(ip), true));
+    it(`blocks the reserved address ${ip}`, () =>
+      assert.equal(isBlockedAddress(ip), true));
   });
 
-  ["100.63.255.255", "100.128.0.1", "198.20.0.1", "223.255.255.255"].forEach((ip) => {
-    it(`allows ${ip}, just outside a reserved range`, () =>
-      assert.equal(isBlockedAddress(ip), false));
-  });
+  ["100.63.255.255", "100.128.0.1", "198.20.0.1", "223.255.255.255"].forEach(
+    (ip) => {
+      it(`allows ${ip}, just outside a reserved range`, () =>
+        assert.equal(isBlockedAddress(ip), false));
+    },
+  );
 
   it("treats an unreadable address as blocked", () => {
     assert.equal(isBlockedAddress("not an address"), true);
@@ -81,13 +89,22 @@ describe("createUrlGuard", () => {
   it("accepts an ordinary public address", async () => {
     const guard = createUrlGuard({ lookup: publicLookup });
     const result = await guard.check("https://example.test/theme");
-    assert.deepEqual(result, { ok: true, reason: null, url: "https://example.test/theme" });
+    assert.deepEqual(result, {
+      ok: true,
+      reason: null,
+      url: "https://example.test/theme",
+    });
   });
 
   it("refuses a scheme it cannot capture", async () => {
     const guard = createUrlGuard({ lookup: publicLookup });
 
-    for (const value of ["file:///etc/passwd", "ftp://example.test", "javascript:alert(1)", "not a url"]) {
+    for (const value of [
+      "file:///etc/passwd",
+      "ftp://example.test",
+      "javascript:alert(1)",
+      "not a url",
+    ]) {
       const result = await guard.check(value);
       assert.equal(result.ok, false, `${value} should be refused`);
       assert.equal(result.reason, "scheme");
@@ -95,7 +112,9 @@ describe("createUrlGuard", () => {
   });
 
   it("refuses a host that resolves inside this network", async () => {
-    const guard = createUrlGuard({ lookup: async () => [{ address: "127.0.0.1", family: 4 }] });
+    const guard = createUrlGuard({
+      lookup: async () => [{ address: "127.0.0.1", family: 4 }],
+    });
     const result = await guard.check("https://sneaky.test");
     assert.equal(result.ok, false);
     assert.equal(result.reason, "private");
@@ -157,7 +176,11 @@ describe("createUrlGuard", () => {
       },
     });
 
-    for (const value of ["http://[::ffff:127.0.0.1]/", "http://[::]:3000/", "http://[64:ff9b::a00:1]/"]) {
+    for (const value of [
+      "http://[::ffff:127.0.0.1]/",
+      "http://[::]:3000/",
+      "http://[64:ff9b::a00:1]/",
+    ]) {
       const result = await guard.check(value);
       assert.equal(result.ok, false, value);
       assert.equal(result.reason, "private", value);
@@ -165,7 +188,9 @@ describe("createUrlGuard", () => {
   });
 
   it("refuses a host that resolves to an IPv4-mapped private address", async () => {
-    const guard = createUrlGuard({ lookup: async () => [{ address: "::ffff:10.0.0.1", family: 6 }] });
+    const guard = createUrlGuard({
+      lookup: async () => [{ address: "::ffff:10.0.0.1", family: 6 }],
+    });
     const result = await guard.check("https://mapped.test");
     assert.equal(result.reason, "private");
   });

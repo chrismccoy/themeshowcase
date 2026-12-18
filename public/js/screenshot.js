@@ -17,8 +17,7 @@ async function readCapture(response) {
     let result = null;
     try {
       result = await response.json();
-    } catch {
-    }
+    } catch {}
     if (result?.ok && response.ok) return result;
     if (result && typeof result.error === "string" && result.error) {
       throw new Error(result.error);
@@ -26,15 +25,21 @@ async function readCapture(response) {
   }
 
   if (response.status === 403) {
-    throw new Error("The request could not be verified. Please reload the page and try again.");
+    throw new Error(
+      "The request could not be verified. Please reload the page and try again.",
+    );
   }
   if (response.status === 404) {
     throw new Error("Screenshots are turned off on this server.");
   }
   if (response.status === 429) {
-    throw new Error("The server is busy taking other screenshots. Please try again shortly.");
+    throw new Error(
+      "The server is busy taking other screenshots. Please try again shortly.",
+    );
   }
-  throw new Error(`That screenshot could not be taken (the server answered ${response.status}).`);
+  throw new Error(
+    `That screenshot could not be taken (the server answered ${response.status}).`,
+  );
 }
 
 export function startScreenshot({ root, win }) {
@@ -54,7 +59,9 @@ export function startScreenshot({ root, win }) {
 
   const declaredTimeout = Number(button.dataset.timeoutMs);
   const timeoutMs =
-    Number.isFinite(declaredTimeout) && declaredTimeout > 0 ? declaredTimeout : DEFAULT_TIMEOUT_MS;
+    Number.isFinite(declaredTimeout) && declaredTimeout > 0
+      ? declaredTimeout
+      : DEFAULT_TIMEOUT_MS;
 
   const fileWasRequired = file.hasAttribute("required");
 
@@ -130,7 +137,7 @@ export function startScreenshot({ root, win }) {
       refuse(
         controller.signal.aborted
           ? "The screenshot took too long. Please try again."
-          : failure.message
+          : failure.message,
       );
     } finally {
       clearTimeout(timer);

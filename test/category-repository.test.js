@@ -13,7 +13,7 @@ describe("createCategoryRepository.list", () => {
     const categories = createCategoryRepository(freshDb(SAMPLE));
     assert.deepEqual(
       categories.list().map((category) => category.name),
-      ["Blog", "Portfolio"]
+      ["Blog", "Portfolio"],
     );
   });
 
@@ -27,9 +27,16 @@ describe("createCategoryRepository.list", () => {
 
   it("counts an empty category as zero rather than leaving it out", () => {
     const db = freshDb(SAMPLE);
-    db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run("Gallery", 3);
+    db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run(
+      "Gallery",
+      3,
+    );
     const categories = createCategoryRepository(db);
-    assert.deepEqual(categories.list().at(-1), { id: 3, name: "Gallery", count: 0 });
+    assert.deepEqual(categories.list().at(-1), {
+      id: 3,
+      name: "Gallery",
+      count: 0,
+    });
   });
 });
 

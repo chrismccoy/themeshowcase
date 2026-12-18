@@ -31,7 +31,10 @@ describe("loadEnvFileIfPresent", () => {
 
   it("lets a real environment variable win over the file", () => {
     process.env.TS_TEST_A = "from_shell";
-    writeFileSync(path.join(dir, ".env"), "TS_TEST_A=from_file\nTS_TEST_B=from_file\n");
+    writeFileSync(
+      path.join(dir, ".env"),
+      "TS_TEST_A=from_file\nTS_TEST_B=from_file\n",
+    );
     loadEnvFileIfPresent(dir);
     assert.equal(process.env.TS_TEST_A, "from_shell");
     assert.equal(process.env.TS_TEST_B, "from_file");

@@ -34,7 +34,10 @@ describe("createSessions.issue and verify", () => {
   it("refuses a value whose issue time has been moved", () => {
     const s = sessions();
     const [issuedAt, expiry, signature] = s.issue(NOW).split(".");
-    assert.equal(s.verify(`${Number(issuedAt) + 1}.${expiry}.${signature}`, NOW), false);
+    assert.equal(
+      s.verify(`${Number(issuedAt) + 1}.${expiry}.${signature}`, NOW),
+      false,
+    );
   });
 
   it("refuses a value signed with a different secret", () => {
@@ -57,7 +60,15 @@ describe("createSessions.issue and verify", () => {
 
   it("refuses rubbish rather than throwing", () => {
     const s = sessions();
-    for (const bad of ["", "nonsense", "1.2.3", `${NOW}.`, ".abc", undefined, null]) {
+    for (const bad of [
+      "",
+      "nonsense",
+      "1.2.3",
+      `${NOW}.`,
+      ".abc",
+      undefined,
+      null,
+    ]) {
       assert.equal(s.verify(bad, NOW), false);
     }
   });
@@ -82,7 +93,11 @@ describe("createSessions cookie headers", () => {
 
   it("asks for a secure connection only in production", () => {
     assert.ok(!sessions().setCookieHeader("value").includes("Secure"));
-    assert.ok(sessions({ isProduction: true }).setCookieHeader("value").includes("Secure"));
+    assert.ok(
+      sessions({ isProduction: true })
+        .setCookieHeader("value")
+        .includes("Secure"),
+    );
   });
 
   it("clears the cookie by expiring it immediately", () => {

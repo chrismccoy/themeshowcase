@@ -22,8 +22,15 @@ function parseThemes(stateEl) {
   }
 }
 
-export function startPreviewer({ root, win, fallbackImage, clipboard = win.navigator?.clipboard }) {
-  const missing = REQUIRED_IDS.filter((id) => !root.getElementById(id)).map((id) => `#${id}`);
+export function startPreviewer({
+  root,
+  win,
+  fallbackImage,
+  clipboard = win.navigator?.clipboard,
+}) {
+  const missing = REQUIRED_IDS.filter((id) => !root.getElementById(id)).map(
+    (id) => `#${id}`,
+  );
   let render;
   try {
     if (missing.length) {
@@ -52,15 +59,20 @@ export function startPreviewer({ root, win, fallbackImage, clipboard = win.navig
 
   pills.addEventListener("click", (event) => {
     const pill = event.target.closest("[data-cat]");
-    if (pill) store.dispatch({ type: "SET_CATEGORY", category: pill.dataset.cat });
+    if (pill)
+      store.dispatch({ type: "SET_CATEGORY", category: pill.dataset.cat });
   });
 
   search.addEventListener("input", (event) => {
     store.dispatch({ type: "SET_QUERY", query: event.target.value });
   });
 
-  root.getElementById("prev-btn").addEventListener("click", () => store.dispatch({ type: "PREV" }));
-  root.getElementById("next-btn").addEventListener("click", () => store.dispatch({ type: "NEXT" }));
+  root
+    .getElementById("prev-btn")
+    .addEventListener("click", () => store.dispatch({ type: "PREV" }));
+  root
+    .getElementById("next-btn")
+    .addEventListener("click", () => store.dispatch({ type: "NEXT" }));
 
   const copyButton = root.getElementById("copy-link");
   const copyLabel = root.getElementById("copy-link-label");
@@ -86,7 +98,7 @@ export function startPreviewer({ root, win, fallbackImage, clipboard = win.navig
     }
     written.then(
       () => flashCopyLabel("Copied"),
-      () => flashCopyLabel("Copy failed")
+      () => flashCopyLabel("Copy failed"),
     );
   });
 
@@ -112,7 +124,8 @@ export function startPreviewer({ root, win, fallbackImage, clipboard = win.navig
 
   image.addEventListener("error", () => {
     const fallback = image.dataset.fallback || fallbackImage;
-    if (image.getAttribute("src") !== fallback) image.setAttribute("src", fallback);
+    if (image.getAttribute("src") !== fallback)
+      image.setAttribute("src", fallback);
   });
 
   return store;

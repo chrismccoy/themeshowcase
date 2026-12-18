@@ -6,7 +6,13 @@ import { tmpdir } from "node:os";
 import * as screenshot from "../lib/screenshot.js";
 import { createUrlGuard } from "../lib/safe-url.js";
 
-const { createCapture, guardRequests, blockAds, launchOptions, shootWithPuppeteer } = screenshot;
+const {
+  createCapture,
+  guardRequests,
+  blockAds,
+  launchOptions,
+  shootWithPuppeteer,
+} = screenshot;
 
 function replyWith(...steps) {
   const queue = [...steps];
@@ -18,13 +24,16 @@ function replyWith(...steps) {
     return {
       status: step.status ?? 200,
       headers: {
-        get: (key) => (key.toLowerCase() === "location" ? (step.location ?? null) : null),
+        get: (key) =>
+          key.toLowerCase() === "location" ? (step.location ?? null) : null,
       },
     };
   };
 }
 
-const guard = createUrlGuard({ lookup: async () => [{ address: "93.184.216.34", family: 4 }] });
+const guard = createUrlGuard({
+  lookup: async () => [{ address: "93.184.216.34", family: 4 }],
+});
 
 const settings = { width: 1280, height: 1024, timeoutMs: 1000, guard };
 
@@ -58,7 +67,10 @@ describe("createCapture", () => {
     const seen = [];
     const capture = createCapture({
       ...settings,
-      fetchImpl: replyWith({ status: 302, location: "https://elsewhere.test/final" }, { status: 200 }),
+      fetchImpl: replyWith(
+        { status: 302, location: "https://elsewhere.test/final" },
+        { status: 200 },
+      ),
       shoot: async (options) => seen.push(options),
     });
 
@@ -70,14 +82,20 @@ describe("createCapture", () => {
   it("stops a redirect that points inside this network", async () => {
     const capture = createCapture({
       ...settings,
-      fetchImpl: replyWith({ status: 302, location: "http://169.254.169.254/latest/meta-data/" }),
+      fetchImpl: replyWith({
+        status: 302,
+        location: "http://169.254.169.254/latest/meta-data/",
+      }),
       shoot: async () => assert.fail("the browser should never be asked"),
     });
 
-    await assert.rejects(capture("https://example.test/", "/tmp/dest", "abc.png"), (error) => {
-      assert.equal(error.code, "redirect-private");
-      return true;
-    });
+    await assert.rejects(
+      capture("https://example.test/", "/tmp/dest", "abc.png"),
+      (error) => {
+        assert.equal(error.code, "redirect-private");
+        return true;
+      },
+    );
   });
 
   it("stops a redirect into a scheme it cannot capture", async () => {
@@ -87,10 +105,13 @@ describe("createCapture", () => {
       shoot: async () => assert.fail("the browser should never be asked"),
     });
 
-    await assert.rejects(capture("https://example.test/", "/tmp/dest", "abc.png"), (error) => {
-      assert.equal(error.code, "redirect-private");
-      return true;
-    });
+    await assert.rejects(
+      capture("https://example.test/", "/tmp/dest", "abc.png"),
+      (error) => {
+        assert.equal(error.code, "redirect-private");
+        return true;
+      },
+    );
   });
 
   it("gives up after too many redirects", async () => {
@@ -103,10 +124,13 @@ describe("createCapture", () => {
       shoot: async () => assert.fail("the browser should never be asked"),
     });
 
-    await assert.rejects(capture("https://example.test/", "/tmp/dest", "abc.png"), (error) => {
-      assert.equal(error.code, "unreachable");
-      return true;
-    });
+    await assert.rejects(
+      capture("https://example.test/", "/tmp/dest", "abc.png"),
+      (error) => {
+        assert.equal(error.code, "unreachable");
+        return true;
+      },
+    );
   });
 
   it("reports a host it cannot reach", async () => {
@@ -116,10 +140,13 @@ describe("createCapture", () => {
       shoot: async () => assert.fail("the browser should never be asked"),
     });
 
-    await assert.rejects(capture("https://missing.test/", "/tmp/dest", "abc.png"), (error) => {
-      assert.equal(error.code, "unreachable");
-      return true;
-    });
+    await assert.rejects(
+      capture("https://missing.test/", "/tmp/dest", "abc.png"),
+      (error) => {
+        assert.equal(error.code, "unreachable");
+        return true;
+      },
+    );
   });
 
   it("gives up on a capture that runs past the timeout", async () => {
@@ -130,10 +157,13 @@ describe("createCapture", () => {
       shoot: () => new Promise((resolve) => setTimeout(resolve, 200)),
     });
 
-    await assert.rejects(capture("https://slow.test/", "/tmp/dest", "abc.png"), (error) => {
-      assert.equal(error.code, "timeout");
-      return true;
-    });
+    await assert.rejects(
+      capture("https://slow.test/", "/tmp/dest", "abc.png"),
+      (error) => {
+        assert.equal(error.code, "timeout");
+        return true;
+      },
+    );
   });
 
   it("hands the capture timeout to the browser", async () => {
@@ -170,7 +200,9 @@ describe("createCapture", () => {
       shoot: async (options) => seen.push(options),
     });
 
-    await capture("https://example.test/", "/tmp/dest", "abc.png", { fullPage: false });
+    await capture("https://example.test/", "/tmp/dest", "abc.png", {
+      fullPage: false,
+    });
 
     assert.equal(seen[0].fullPage, false);
   });
@@ -184,10 +216,13 @@ describe("createCapture", () => {
       },
     });
 
-    await assert.rejects(capture("https://example.test/", "/tmp/dest", "abc.png"), (error) => {
-      assert.equal(error.code, "engine");
-      return true;
-    });
+    await assert.rejects(
+      capture("https://example.test/", "/tmp/dest", "abc.png"),
+      (error) => {
+        assert.equal(error.code, "engine");
+        return true;
+      },
+    );
   });
 });
 
@@ -199,17 +234,23 @@ describe("createCapture deadline", () => {
       timeoutMs: 60,
       fetchImpl: async () => {
         await new Promise((resolve) => setTimeout(resolve, 35));
-        return { status: 302, headers: { get: () => "https://example.test/again" } };
+        return {
+          status: 302,
+          headers: { get: () => "https://example.test/again" },
+        };
       },
       shoot: async () => {
         shot = true;
       },
     });
 
-    await assert.rejects(capture("https://slow.test/", "/tmp/dest", "abc.png"), (error) => {
-      assert.equal(error.code, "timeout");
-      return true;
-    });
+    await assert.rejects(
+      capture("https://slow.test/", "/tmp/dest", "abc.png"),
+      (error) => {
+        assert.equal(error.code, "timeout");
+        return true;
+      },
+    );
     assert.equal(shot, false);
   });
 
@@ -238,15 +279,20 @@ describe("createCapture deadline", () => {
       shoot: (options) => {
         signal = options.signal;
         return new Promise((resolve, reject) => {
-          options.signal.addEventListener("abort", () => reject(options.signal.reason));
+          options.signal.addEventListener("abort", () =>
+            reject(options.signal.reason),
+          );
         });
       },
     });
 
-    await assert.rejects(capture("https://slow.test/", "/tmp/dest", "abc.png"), (error) => {
-      assert.equal(error.code, "timeout");
-      return true;
-    });
+    await assert.rejects(
+      capture("https://slow.test/", "/tmp/dest", "abc.png"),
+      (error) => {
+        assert.equal(error.code, "timeout");
+        return true;
+      },
+    );
     assert.equal(signal?.aborted, true);
   });
 
@@ -258,7 +304,11 @@ describe("createCapture deadline", () => {
       },
     });
     const replies = [
-      { status: 302, headers: { get: () => "https://elsewhere.test/" }, body: body() },
+      {
+        status: 302,
+        headers: { get: () => "https://elsewhere.test/" },
+        body: body(),
+      },
       { status: 200, headers: { get: () => null }, body: body() },
     ];
     const capture = createCapture({
@@ -277,14 +327,19 @@ describe("createCapture deadline", () => {
       ...settings,
       fetchImpl: replyWith({ status: 200 }),
       shoot: async () => {
-        throw Object.assign(new Error("navigation refused"), { code: "redirect-private" });
+        throw Object.assign(new Error("navigation refused"), {
+          code: "redirect-private",
+        });
       },
     });
 
-    await assert.rejects(capture("https://example.test/", "/tmp/dest", "abc.png"), (error) => {
-      assert.equal(error.code, "redirect-private");
-      return true;
-    });
+    await assert.rejects(
+      capture("https://example.test/", "/tmp/dest", "abc.png"),
+      (error) => {
+        assert.equal(error.code, "redirect-private");
+        return true;
+      },
+    );
   });
 });
 
@@ -336,7 +391,9 @@ describe("guardRequests", () => {
   const lookups = [];
   const lookup = async (host) => {
     lookups.push(host);
-    return [{ address: host.startsWith("inside") ? "10.0.0.7" : "93.184.216.34" }];
+    return [
+      { address: host.startsWith("inside") ? "10.0.0.7" : "93.184.216.34" },
+    ];
   };
 
   afterEach(() => {
@@ -355,7 +412,9 @@ describe("guardRequests", () => {
 
     const request = await send(page, fakeRequest("https://cdn.test/app.js"));
 
-    assert.deepEqual(request.resolutions, [{ action: "continue", priority: 0 }]);
+    assert.deepEqual(request.resolutions, [
+      { action: "continue", priority: 0 },
+    ]);
   });
 
   it("aborts a subresource that resolves inside this network, above the ad blocker", async () => {
@@ -365,7 +424,10 @@ describe("guardRequests", () => {
       onBlockedRequest: (request) => blocked.push(request.url()),
     });
 
-    const request = await send(page, fakeRequest("http://inside.test/secret.png"));
+    const request = await send(
+      page,
+      fakeRequest("http://inside.test/secret.png"),
+    );
 
     assert.equal(request.resolutions.length, 1);
     assert.equal(request.resolutions[0].action, "abort");
@@ -377,7 +439,11 @@ describe("guardRequests", () => {
     const page = fakePage();
     await guardRequests(page, createUrlGuard({ lookup }));
 
-    for (const url of ["http://127.0.0.1:3000/", "http://[::ffff:127.0.0.1]/", "http://169.254.169.254/"]) {
+    for (const url of [
+      "http://127.0.0.1:3000/",
+      "http://[::ffff:127.0.0.1]/",
+      "http://169.254.169.254/",
+    ]) {
       const request = await send(page, fakeRequest(url));
       assert.equal(request.resolutions[0].action, "abort", url);
     }
@@ -398,7 +464,9 @@ describe("guardRequests", () => {
 
     const request = await send(page, fakeRequest("data:image/png;base64,AAAA"));
 
-    assert.deepEqual(request.resolutions, [{ action: "continue", priority: 0 }]);
+    assert.deepEqual(request.resolutions, [
+      { action: "continue", priority: 0 },
+    ]);
     assert.equal(lookups.length, 0);
   });
 
@@ -418,7 +486,9 @@ describe("guardRequests", () => {
 
     const request = await send(
       page,
-      fakeRequest("http://inside.test/", { isInterceptResolutionHandled: () => true })
+      fakeRequest("http://inside.test/", {
+        isInterceptResolutionHandled: () => true,
+      }),
     );
 
     assert.deepEqual(request.resolutions, []);
@@ -432,9 +502,18 @@ describe("guardRequests", () => {
       onBlockedResponse: (response) => seen.push(response.url()),
     });
 
-    page.emit("response", { url: () => "https://rebound.test/", remoteAddress: () => ({ ip: "127.0.0.1" }) });
-    page.emit("response", { url: () => "https://fine.test/", remoteAddress: () => ({ ip: "93.184.216.34" }) });
-    page.emit("response", { url: () => "https://v6.test/", remoteAddress: () => ({ ip: "[::1]" }) });
+    page.emit("response", {
+      url: () => "https://rebound.test/",
+      remoteAddress: () => ({ ip: "127.0.0.1" }),
+    });
+    page.emit("response", {
+      url: () => "https://fine.test/",
+      remoteAddress: () => ({ ip: "93.184.216.34" }),
+    });
+    page.emit("response", {
+      url: () => "https://v6.test/",
+      remoteAddress: () => ({ ip: "[::1]" }),
+    });
     page.emit("response", { url: () => "data:,", remoteAddress: () => ({}) });
 
     assert.deepEqual(seen, ["https://rebound.test/", "https://v6.test/"]);
@@ -451,7 +530,10 @@ describe("launchOptions", () => {
   });
 
   it("turns the sandbox off only as root, where Chrome refuses it", () => {
-    assert.deepEqual(launchOptions(0).args, ["--no-sandbox", "--disable-setuid-sandbox"]);
+    assert.deepEqual(launchOptions(0).args, [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+    ]);
   });
 });
 
@@ -472,12 +554,15 @@ describe("blockAds", () => {
   it("puts the blocker in cooperative mode below the guard before it starts", async () => {
     const calls = [];
     const blocker = {
-      setRequestInterceptionPriority: (priority) => calls.push(["priority", priority]),
+      setRequestInterceptionPriority: (priority) =>
+        calls.push(["priority", priority]),
       enableBlockingInPage: async () => calls.push(["enable"]),
     };
 
     await blockAds(fakePage(), {
-      load: async () => ({ PuppeteerBlocker: { fromPrebuiltFull: async () => blocker } }),
+      load: async () => ({
+        PuppeteerBlocker: { fromPrebuiltFull: async () => blocker },
+      }),
       log: () => assert.fail("nothing should go wrong"),
     });
 
@@ -531,7 +616,9 @@ describe("shootWithPuppeteer", () => {
       height: 600,
       timeoutMs: 1000,
       fullPage: false,
-      guard: createUrlGuard({ lookup: async () => [{ address: "93.184.216.34" }] }),
+      guard: createUrlGuard({
+        lookup: async () => [{ address: "93.184.216.34" }],
+      }),
       ...extra,
     };
   }
@@ -558,11 +645,14 @@ describe("shootWithPuppeteer", () => {
         new Promise((resolve) => {
           controller.abort(new Error("too slow"));
           setTimeout(resolve, 20);
-        })
+        }),
     );
     const opts = options({ signal: controller.signal });
 
-    await assert.rejects(shootWithPuppeteer(opts, hooks(chrome.load)), /too slow/);
+    await assert.rejects(
+      shootWithPuppeteer(opts, hooks(chrome.load)),
+      /too slow/,
+    );
 
     assert.equal(chrome.state.closed, 1);
     assert.deepEqual(fs.readdirSync(opts.destDir), []);
@@ -579,10 +669,13 @@ describe("shootWithPuppeteer", () => {
     });
     const opts = options();
 
-    await assert.rejects(shootWithPuppeteer(opts, hooks(chrome.load)), (error) => {
-      assert.equal(error.code, "redirect-private");
-      return true;
-    });
+    await assert.rejects(
+      shootWithPuppeteer(opts, hooks(chrome.load)),
+      (error) => {
+        assert.equal(error.code, "redirect-private");
+        return true;
+      },
+    );
     assert.deepEqual(fs.readdirSync(opts.destDir), []);
   });
 
@@ -595,10 +688,13 @@ describe("shootWithPuppeteer", () => {
     });
     const opts = options();
 
-    await assert.rejects(shootWithPuppeteer(opts, hooks(chrome.load)), (error) => {
-      assert.equal(error.code, "redirect-private");
-      return true;
-    });
+    await assert.rejects(
+      shootWithPuppeteer(opts, hooks(chrome.load)),
+      (error) => {
+        assert.equal(error.code, "redirect-private");
+        return true;
+      },
+    );
     assert.deepEqual(fs.readdirSync(opts.destDir), []);
   });
 });

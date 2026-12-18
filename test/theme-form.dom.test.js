@@ -40,7 +40,9 @@ async function openForm(url = "/admin/themes/new") {
   });
 
   const page = await request(app).get("/admin/login").expect(200);
-  const csrfCookie = (page.headers["set-cookie"] ?? []).map((c) => c.split(";")[0]).join("; ");
+  const csrfCookie = (page.headers["set-cookie"] ?? [])
+    .map((c) => c.split(";")[0])
+    .join("; ");
   const token = /name="_csrf" value="([^"]+)"/.exec(page.text)[1];
 
   const signedIn = await request(app)
@@ -54,7 +56,10 @@ async function openForm(url = "/admin/themes/new") {
     .find((c) => c.startsWith("admin_session="))
     .split(";")[0];
 
-  const form = await request(app).get(url).set("Cookie", `${session}; ${csrfCookie}`).expect(200);
+  const form = await request(app)
+    .get(url)
+    .set("Cookie", `${session}; ${csrfCookie}`)
+    .expect(200);
   return installDom(form.text);
 }
 
@@ -64,7 +69,11 @@ const fileOf = (name, type, bytes) =>
   new window.File([new Uint8Array(bytes)], name, { type });
 
 function choose(...files) {
-  Object.defineProperty(el("image"), "files", { value: files, writable: true, configurable: true });
+  Object.defineProperty(el("image"), "files", {
+    value: files,
+    writable: true,
+    configurable: true,
+  });
   el("image").dispatchEvent(new window.Event("change", { bubbles: true }));
 }
 
@@ -72,7 +81,11 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 beforeEach(async () => {
   const win = await openForm();
-  Object.defineProperty(el("image"), "files", { value: [], writable: true, configurable: true });
+  Object.defineProperty(el("image"), "files", {
+    value: [],
+    writable: true,
+    configurable: true,
+  });
   startThemeForm({ root: document, win });
 });
 
@@ -200,7 +213,10 @@ describe("the upload and generate choice", () => {
   });
 
   it("points the generate button at the capture route", () => {
-    assert.equal(el("generate-button").getAttribute("formaction"), "/admin/themes/screenshot");
+    assert.equal(
+      el("generate-button").getAttribute("formaction"),
+      "/admin/themes/screenshot",
+    );
     assert.equal(el("generate-button").hasAttribute("formnovalidate"), true);
   });
 
@@ -235,7 +251,11 @@ describe("a picture the browser cannot read", () => {
 
   it("says so and clears the chooser instead of showing nothing", async () => {
     await openForm();
-    Object.defineProperty(el("image"), "files", { value: [], writable: true, configurable: true });
+    Object.defineProperty(el("image"), "files", {
+      value: [],
+      writable: true,
+      configurable: true,
+    });
     startThemeForm({ root: document, win: { FileReader: FailingReader } });
 
     choose(fileOf("gone.png", "image/png", 100));
@@ -253,7 +273,11 @@ describe("a drop zone without a written limit", () => {
   it("names the limit from the byte count rather than saying undefined", async () => {
     const win = await openForm();
     el("drop-zone").removeAttribute("data-max-text");
-    Object.defineProperty(el("image"), "files", { value: [], writable: true, configurable: true });
+    Object.defineProperty(el("image"), "files", {
+      value: [],
+      writable: true,
+      configurable: true,
+    });
     startThemeForm({ root: document, win });
 
     choose(fileOf("huge.png", "image/png", 4096));

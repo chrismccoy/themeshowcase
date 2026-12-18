@@ -6,19 +6,25 @@ export function createCategoryRepository(db) {
       " FROM categories" +
       " LEFT JOIN themes ON themes.category_id = categories.id" +
       " GROUP BY categories.id" +
-      " ORDER BY categories.position"
+      " ORDER BY categories.position",
   );
 
   const countStatement = db.prepare("SELECT COUNT(*) AS count FROM categories");
   const themeCountStatement = db.prepare(
-    "SELECT COUNT(*) AS count FROM themes WHERE category_id = ?"
+    "SELECT COUNT(*) AS count FROM themes WHERE category_id = ?",
   );
-  const findStatement = db.prepare("SELECT id, name, position FROM categories WHERE id = ?");
+  const findStatement = db.prepare(
+    "SELECT id, name, position FROM categories WHERE id = ?",
+  );
   const nextPositionStatement = db.prepare(
-    "SELECT COALESCE(MAX(position), 0) + 1 AS next FROM categories"
+    "SELECT COALESCE(MAX(position), 0) + 1 AS next FROM categories",
   );
-  const insertStatement = db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)");
-  const renameStatement = db.prepare("UPDATE categories SET name = ? WHERE id = ?");
+  const insertStatement = db.prepare(
+    "INSERT INTO categories (name, position) VALUES (?, ?)",
+  );
+  const renameStatement = db.prepare(
+    "UPDATE categories SET name = ? WHERE id = ?",
+  );
   const deleteStatement = db.prepare("DELETE FROM categories WHERE id = ?");
 
   function list() {

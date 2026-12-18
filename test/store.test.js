@@ -11,7 +11,13 @@ import {
 import { buildCounters } from "../shared/view-model.js";
 
 const THEMES = [
-  { id: "aurora", name: "Aurora", category: "Blog", image: "", url: "https://aurora.test" },
+  {
+    id: "aurora",
+    name: "Aurora",
+    category: "Blog",
+    image: "",
+    url: "https://aurora.test",
+  },
   { id: "basalt", name: "Basalt", category: "Portfolio", image: "", url: "" },
   { id: "cinder", name: "Cinder", category: "Blog", image: "", url: "" },
 ];
@@ -54,23 +60,32 @@ describe("filtering", () => {
   it("matches the query against the name", () => {
     const s = store();
     s.dispatch({ type: "SET_QUERY", query: "bas" });
-    assert.deepEqual(selectFiltered(s.getState()).map((t) => t.id), ["basalt"]);
+    assert.deepEqual(
+      selectFiltered(s.getState()).map((t) => t.id),
+      ["basalt"],
+    );
   });
 
   it("matches the query against the category, ignoring case", () => {
     const s = store();
     s.dispatch({ type: "SET_QUERY", query: "BLOG" });
-    assert.deepEqual(selectFiltered(s.getState()).map((t) => t.id), ["aurora", "cinder"]);
+    assert.deepEqual(
+      selectFiltered(s.getState()).map((t) => t.id),
+      ["aurora", "cinder"],
+    );
   });
 
   it("restricts results to the chosen category", () => {
     const s = store();
     s.dispatch({ type: "SET_CATEGORY", category: "Portfolio" });
-    assert.deepEqual(selectFiltered(s.getState()).map((t) => t.id), ["basalt"]);
+    assert.deepEqual(
+      selectFiltered(s.getState()).map((t) => t.id),
+      ["basalt"],
+    );
   });
 
   it("returns every theme under the All category", () => {
-    assert.equal((selectFiltered(store().getState())).length, 3);
+    assert.equal(selectFiltered(store().getState()).length, 3);
   });
 
   it("returns the same array reference for repeated calls with unchanged inputs", () => {
@@ -179,7 +194,10 @@ describe("NEXT and PREV", () => {
 describe("selectors", () => {
   it("marks the active row", () => {
     const rows = selectRows(store().getState());
-    assert.deepEqual(rows.filter((r) => r.isActive).map((r) => r.theme.id), ["aurora"]);
+    assert.deepEqual(
+      rows.filter((r) => r.isActive).map((r) => r.theme.id),
+      ["aurora"],
+    );
   });
 
   it("lists categories with counts and All first", () => {
@@ -205,7 +223,7 @@ describe("selectors", () => {
     s.dispatch({ type: "SET_CATEGORY", category: "Blog" });
     assert.deepEqual(
       selectCategories(s.getState()).map((c) => c.count),
-      [3, 2, 1]
+      [3, 2, 1],
     );
   });
 
@@ -237,8 +255,22 @@ describe("searching descriptions", () => {
   const described = () =>
     createStore({
       themes: [
-        { id: "1", name: "Aurora", category: "Blog", url: "", image: "", description: "A spare theme for long reads." },
-        { id: "2", name: "Basalt", category: "Portfolio", url: "", image: "", description: "Dense and dark." },
+        {
+          id: "1",
+          name: "Aurora",
+          category: "Blog",
+          url: "",
+          image: "",
+          description: "A spare theme for long reads.",
+        },
+        {
+          id: "2",
+          name: "Basalt",
+          category: "Portfolio",
+          url: "",
+          image: "",
+          description: "Dense and dark.",
+        },
       ],
     });
 
@@ -247,22 +279,30 @@ describe("searching descriptions", () => {
     s.dispatch({ type: "SET_QUERY", query: "dense" });
     assert.deepEqual(
       selectFiltered(s.getState()).map((theme) => theme.name),
-      ["Basalt"]
+      ["Basalt"],
     );
   });
 
   it("still finds a theme by name and by category", () => {
     const s = described();
     s.dispatch({ type: "SET_QUERY", query: "aurora" });
-    assert.deepEqual(selectFiltered(s.getState()).map((theme) => theme.name), ["Aurora"]);
+    assert.deepEqual(
+      selectFiltered(s.getState()).map((theme) => theme.name),
+      ["Aurora"],
+    );
 
     s.dispatch({ type: "SET_QUERY", query: "portfolio" });
-    assert.deepEqual(selectFiltered(s.getState()).map((theme) => theme.name), ["Basalt"]);
+    assert.deepEqual(
+      selectFiltered(s.getState()).map((theme) => theme.name),
+      ["Basalt"],
+    );
   });
 
   it("copes with a theme that has no description", () => {
     const s = createStore({
-      themes: [{ id: "1", name: "Aurora", category: "Blog", url: "", image: "" }],
+      themes: [
+        { id: "1", name: "Aurora", category: "Blog", url: "", image: "" },
+      ],
     });
     s.dispatch({ type: "SET_QUERY", query: "aurora" });
     assert.equal(selectFiltered(s.getState()).length, 1);
@@ -301,7 +341,7 @@ describe("searching inside a category", () => {
     assert.equal(s.getState().category, "All");
     assert.deepEqual(
       selectFiltered(s.getState()).map((theme) => theme.name),
-      ["Cinder"]
+      ["Cinder"],
     );
   });
 

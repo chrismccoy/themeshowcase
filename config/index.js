@@ -26,7 +26,9 @@ const DEFAULT_BRAND_ICON = "fa-solid fa-swatchbook";
 const MIN_SESSION_SECRET_LENGTH = 32;
 
 export function normalizeIp(value) {
-  const text = String(value ?? "").trim().toLowerCase();
+  const text = String(value ?? "")
+    .trim()
+    .toLowerCase();
   return text.startsWith("::ffff:") ? text.slice(7) : text;
 }
 
@@ -35,7 +37,9 @@ function parseAllowedIps(raw) {
 
   return raw
     .split(",")
-    .map((entry) => (entry.includes("/") ? entry.trim().toLowerCase() : normalizeIp(entry)))
+    .map((entry) =>
+      entry.includes("/") ? entry.trim().toLowerCase() : normalizeIp(entry),
+    )
     .filter(Boolean)
     .map((entry) => {
       let parsed;
@@ -63,7 +67,8 @@ function textOf(bytes) {
   if (bytes.length === 4) return bytes.join(".");
 
   const groups = [];
-  for (let i = 0; i < 16; i += 2) groups.push(((bytes[i] << 8) | bytes[i + 1]).toString(16));
+  for (let i = 0; i < 16; i += 2)
+    groups.push(((bytes[i] << 8) | bytes[i + 1]).toString(16));
 
   let bestAt = -1;
   let bestLength = 0;
@@ -141,43 +146,50 @@ function parseNavLinks(raw) {
     .map(([label, href]) => ({ label, href }));
 }
 
-
 export function loadConfig(env = process.env) {
   const fallbackImage = env.FALLBACK_IMAGE || DEFAULT_FALLBACK_IMAGE;
   if (origin(fallbackImage)) {
     throw new Error(
-      `FALLBACK_IMAGE must be a path served by this app, not an absolute URL, received "${fallbackImage}"`
+      `FALLBACK_IMAGE must be a path served by this app, not an absolute URL, received "${fallbackImage}"`,
     );
   }
 
-  const adminUsername = readRequired(env, "ADMIN_USERNAME", "Pick the name you will sign in with.");
+  const adminUsername = readRequired(
+    env,
+    "ADMIN_USERNAME",
+    "Pick the name you will sign in with.",
+  );
   const adminPasswordHash = readRequired(
     env,
     "ADMIN_PASSWORD_HASH",
-    "Run `npm run set-password` and paste the line it prints."
+    "Run `npm run set-password` and paste the line it prints.",
   );
   const sessionSecret = readRequired(
     env,
     "SESSION_SECRET",
-    "Any long random string. Changing it signs everyone out."
+    "Any long random string. Changing it signs everyone out.",
   );
   if (sessionSecret.length < MIN_SESSION_SECRET_LENGTH) {
     throw new Error(
       `SESSION_SECRET must be at least ${MIN_SESSION_SECRET_LENGTH} characters long, received` +
         ` ${sessionSecret.length}. Make one with: node -e` +
-        ` "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+        ` "console.log(require('crypto').randomBytes(32).toString('hex'))"`,
     );
   }
 
   const adminAllowedIps = parseAllowedIps(env.ADMIN_ALLOWED_IPS);
   const trustProxy = parseTrustProxy(env.TRUST_PROXY);
 
-  if (adminAllowedIps.length && (trustProxy === false || (typeof trustProxy === "number" && trustProxy <= 0))) {
+  if (
+    adminAllowedIps.length &&
+    (trustProxy === false ||
+      (typeof trustProxy === "number" && trustProxy <= 0))
+  ) {
     throw new Error(
       "ADMIN_ALLOWED_IPS needs TRUST_PROXY set as well, or every request looks" +
         " like it came from the proxy. Use TRUST_PROXY=1 behind one reverse" +
         " proxy, and make sure that proxy overwrites X-Forwarded-For rather" +
-        " than passing the client's own value through."
+        " than passing the client's own value through.",
     );
   }
 
@@ -188,12 +200,20 @@ export function loadConfig(env = process.env) {
     adminUsername,
     adminPasswordHash,
     sessionSecret,
-    sessionTtlHours: readPositiveIntOrThrow(env, "SESSION_TTL_HOURS", DEFAULT_SESSION_TTL_HOURS),
-    loginMaxAttempts: readPositiveIntOrThrow(env, "LOGIN_MAX_ATTEMPTS", DEFAULT_LOGIN_MAX_ATTEMPTS),
+    sessionTtlHours: readPositiveIntOrThrow(
+      env,
+      "SESSION_TTL_HOURS",
+      DEFAULT_SESSION_TTL_HOURS,
+    ),
+    loginMaxAttempts: readPositiveIntOrThrow(
+      env,
+      "LOGIN_MAX_ATTEMPTS",
+      DEFAULT_LOGIN_MAX_ATTEMPTS,
+    ),
     loginWindowMinutes: readPositiveIntOrThrow(
       env,
       "LOGIN_WINDOW_MINUTES",
-      DEFAULT_LOGIN_WINDOW_MINUTES
+      DEFAULT_LOGIN_WINDOW_MINUTES,
     ),
     brand: {
       name: env.BRAND_NAME || DEFAULT_BRAND_NAME,
@@ -201,17 +221,33 @@ export function loadConfig(env = process.env) {
     },
     screenshot: {
       enabled: readFlag(env, "SCREENSHOT_ENABLED", true),
-      timeoutMs: readPositiveIntOrThrow(env, "SCREENSHOT_TIMEOUT_MS", DEFAULT_SCREENSHOT_TIMEOUT_MS),
-      width: readPositiveIntOrThrow(env, "SCREENSHOT_WIDTH", DEFAULT_SCREENSHOT_WIDTH),
-      height: readPositiveIntOrThrow(env, "SCREENSHOT_HEIGHT", DEFAULT_SCREENSHOT_HEIGHT),
+      timeoutMs: readPositiveIntOrThrow(
+        env,
+        "SCREENSHOT_TIMEOUT_MS",
+        DEFAULT_SCREENSHOT_TIMEOUT_MS,
+      ),
+      width: readPositiveIntOrThrow(
+        env,
+        "SCREENSHOT_WIDTH",
+        DEFAULT_SCREENSHOT_WIDTH,
+      ),
+      height: readPositiveIntOrThrow(
+        env,
+        "SCREENSHOT_HEIGHT",
+        DEFAULT_SCREENSHOT_HEIGHT,
+      ),
       tempTtlMinutes: readPositiveIntOrThrow(
         env,
         "SCREENSHOT_TEMP_TTL_MINUTES",
-        DEFAULT_SCREENSHOT_TEMP_TTL_MINUTES
+        DEFAULT_SCREENSHOT_TEMP_TTL_MINUTES,
       ),
     },
     databaseFile: env.DATABASE_FILE || DEFAULT_DATABASE_FILE,
-    maxImageBytes: readPositiveIntOrThrow(env, "MAX_IMAGE_BYTES", DEFAULT_MAX_IMAGE_BYTES),
+    maxImageBytes: readPositiveIntOrThrow(
+      env,
+      "MAX_IMAGE_BYTES",
+      DEFAULT_MAX_IMAGE_BYTES,
+    ),
     uploadDir: env.UPLOAD_DIR || DEFAULT_UPLOAD_DIR,
     fallbackImage,
     navLinks: parseNavLinks(env.NAV_LINKS),

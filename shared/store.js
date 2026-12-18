@@ -14,7 +14,9 @@ const filterResults = new WeakMap();
 export function selectFiltered(state) {
   const cached = filterResults.get(state);
   if (cached) return cached;
-  const value = state.themes.filter((theme) => matches(theme, state.query, state.category));
+  const value = state.themes.filter((theme) =>
+    matches(theme, state.query, state.category),
+  );
   filterResults.set(state, value);
   return value;
 }
@@ -46,7 +48,12 @@ export function selectCategories(state) {
   }
 
   return [
-    { name: ALL, count: total, isActive: state.category === ALL, disabled: false },
+    {
+      name: ALL,
+      count: total,
+      isActive: state.category === ALL,
+      disabled: false,
+    },
     ...[...counts.entries()].map(([name, count]) => ({
       name,
       count,
@@ -87,7 +94,8 @@ export function reduce(state, action) {
       const searched = { ...state, query };
       if (state.category !== ALL && !selectFiltered(searched).length) {
         const everywhere = { ...searched, category: ALL };
-        if (selectFiltered(everywhere).length) return withValidActive(everywhere);
+        if (selectFiltered(everywhere).length)
+          return withValidActive(everywhere);
       }
 
       return withValidActive(searched);
@@ -112,7 +120,12 @@ export function reduce(state, action) {
   }
 }
 
-export function createStore({ themes = [], activeId, query = "", category = ALL } = {}) {
+export function createStore({
+  themes = [],
+  activeId,
+  query = "",
+  category = ALL,
+} = {}) {
   let state = withValidActive({
     themes,
     activeId: activeId ?? null,

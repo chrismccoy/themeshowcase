@@ -19,11 +19,10 @@ function firstBytes(file, count) {
   }
 }
 
-
 export function createUpload({ uploadDir, maxBytes }) {
   if (!Number.isInteger(maxBytes) || maxBytes <= 0) {
     throw new TypeError(
-      `createUpload needs maxBytes, a positive whole number of bytes, received ${maxBytes}`
+      `createUpload needs maxBytes, a positive whole number of bytes, received ${maxBytes}`,
     );
   }
 
@@ -58,7 +57,8 @@ export function createUpload({ uploadDir, maxBytes }) {
 
     const type = imageTypeOf(firstBytes(req.file.path, SIGNATURE_BYTES));
     if (!type) {
-      req.uploadError = "That file is not a PNG, JPEG, WebP, AVIF or GIF picture.";
+      req.uploadError =
+        "That file is not a PNG, JPEG, WebP, AVIF or GIF picture.";
       return next();
     }
 

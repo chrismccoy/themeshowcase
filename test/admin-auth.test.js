@@ -27,7 +27,9 @@ function app(config = CONFIG) {
 
 async function loginPage(a) {
   const res = await request(a).get("/admin/login").expect(200);
-  const cookie = (res.headers["set-cookie"] ?? []).map((c) => c.split(";")[0]).join("; ");
+  const cookie = (res.headers["set-cookie"] ?? [])
+    .map((c) => c.split(";")[0])
+    .join("; ");
   const token = /name="_csrf" value="([^"]+)"/.exec(res.text)[1];
   return { cookie, token };
 }
@@ -139,15 +141,24 @@ describe("the guard", () => {
   it("treats an altered session cookie as signed out", async () => {
     const a = app();
     const { session } = await signIn(a);
-    const tampered = session.replace(/\.(.)/, (match, c) => `.${c === "a" ? "b" : "a"}`);
-    const res = await request(a).get("/admin").set("Cookie", tampered).expect(302);
+    const tampered = session.replace(
+      /\.(.)/,
+      (match, c) => `.${c === "a" ? "b" : "a"}`,
+    );
+    const res = await request(a)
+      .get("/admin")
+      .set("Cookie", tampered)
+      .expect(302);
     assert.equal(res.headers.location, "/admin/login");
   });
 
   it("sends a signed in visitor away from the login page", async () => {
     const a = app();
     const { session } = await signIn(a);
-    const res = await request(a).get("/admin/login").set("Cookie", session).expect(302);
+    const res = await request(a)
+      .get("/admin/login")
+      .set("Cookie", session)
+      .expect(302);
     assert.equal(res.headers.location, "/admin");
   });
 });
@@ -177,7 +188,10 @@ describe("POST /admin/logout", () => {
       .send({ _csrf: token })
       .expect(302);
 
-    const res = await request(a).get("/admin").set("Cookie", session).expect(302);
+    const res = await request(a)
+      .get("/admin")
+      .set("Cookie", session)
+      .expect(302);
     assert.equal(res.headers.location, "/admin/login");
   });
 
@@ -261,7 +275,10 @@ describe("admin wiring in createApp", () => {
       .send({ _csrf: token })
       .expect(302);
 
-    const res = await request(build()).get("/admin").set("Cookie", session).expect(302);
+    const res = await request(build())
+      .get("/admin")
+      .set("Cookie", session)
+      .expect(302);
     assert.equal(res.headers.location, "/admin/login");
   });
 
@@ -275,7 +292,9 @@ describe("admin wiring in createApp", () => {
       .type("form")
       .send({ _csrf: token, name: "Shop" })
       .expect(302);
-    const flash = (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("flash="));
+    const flash = (res.headers["set-cookie"] ?? []).find((c) =>
+      c.startsWith("flash="),
+    );
     assert.ok(flash, "a flash cookie is set");
     assert.match(flash, /;\s*Secure/);
   });

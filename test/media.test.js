@@ -18,7 +18,7 @@ const ADMIN = {
 
 const PNG = Buffer.from(
   "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c6360000002000100ffff03000006000557bfabd40000000049454e44ae426082",
-  "hex"
+  "hex",
 );
 
 let uploadDir;
@@ -101,15 +101,28 @@ describe("GET /media/theme/:id", () => {
     });
     const res = await request(app).get("/media/theme/1").expect(503);
     assert.equal(res.headers["cache-control"], "no-store");
-    assert.ok(!res.headers["content-type"].includes("image/svg+xml"), "not the placeholder");
+    assert.ok(
+      !res.headers["content-type"].includes("image/svg+xml"),
+      "not the placeholder",
+    );
     assert.ok(!res.text.includes("database is locked"));
-    const messages = logged.mock.calls.flatMap((call) => call.arguments.map((a) => a?.message));
-    assert.ok(messages.includes("database is locked"), "the error is logged on the server");
+    const messages = logged.mock.calls.flatMap((call) =>
+      call.arguments.map((a) => a?.message),
+    );
+    assert.ok(
+      messages.includes("database is locked"),
+      "the error is logged on the server",
+    );
   });
 
   it("refuses a file name trying to climb out of the upload directory", async () => {
     const db = freshDb([
-      { title: "Evil", url: "https://evil.test", category: "Blog", imageFile: "../../package.json" },
+      {
+        title: "Evil",
+        url: "https://evil.test",
+        category: "Blog",
+        imageFile: "../../package.json",
+      },
     ]);
     const app = createApp({
       config: loadConfig({ ...ADMIN, UPLOAD_DIR: uploadDir }),

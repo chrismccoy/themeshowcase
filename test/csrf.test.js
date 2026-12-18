@@ -15,7 +15,9 @@ function app() {
 }
 
 const cookieFrom = (res) =>
-  (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("csrf="))?.split(";")[0];
+  (res.headers["set-cookie"] ?? [])
+    .find((c) => c.startsWith("csrf="))
+    ?.split(";")[0];
 
 describe("csrf", () => {
   it("gives a visitor a token when they arrive without one", async () => {
@@ -27,14 +29,19 @@ describe("csrf", () => {
   it("keeps the token a visitor already has", async () => {
     const a = app();
     const first = await request(a).get("/form").expect(200);
-    const second = await request(a).get("/form").set("Cookie", cookieFrom(first)).expect(200);
+    const second = await request(a)
+      .get("/form")
+      .set("Cookie", cookieFrom(first))
+      .expect(200);
     assert.equal(second.body.token, first.body.token);
     assert.equal(second.headers["set-cookie"], undefined);
   });
 
   it("keeps the cookie away from scripts", async () => {
     const res = await request(app()).get("/form").expect(200);
-    const header = (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("csrf="));
+    const header = (res.headers["set-cookie"] ?? []).find((c) =>
+      c.startsWith("csrf="),
+    );
     assert.ok(header.includes("HttpOnly"));
     assert.ok(header.includes("SameSite=Lax"));
   });
@@ -57,7 +64,11 @@ describe("csrf", () => {
   it("refuses a post carrying a token but no cookie", async () => {
     const a = app();
     const first = await request(a).get("/form").expect(200);
-    await request(a).post("/save").type("form").send({ _csrf: first.body.token }).expect(403);
+    await request(a)
+      .post("/save")
+      .type("form")
+      .send({ _csrf: first.body.token })
+      .expect(403);
   });
 
   it("allows a post carrying the matching token", async () => {
@@ -77,11 +88,17 @@ describe("csrf", () => {
   });
 
   it("refuses a multipart post on a route that only looks like an upload route", async () => {
-    await request(app()).post("/themes/1/delete").field("title", "x").expect(403);
+    await request(app())
+      .post("/themes/1/delete")
+      .field("title", "x")
+      .expect(403);
   });
 
   it("leaves a multipart post on an upload route to the upload middleware", async () => {
-    const res = await request(app()).post("/themes/1").field("title", "x").expect(200);
+    const res = await request(app())
+      .post("/themes/1")
+      .field("title", "x")
+      .expect(200);
     assert.deepEqual(res.body, { deferred: true });
   });
 

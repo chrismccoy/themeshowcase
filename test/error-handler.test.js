@@ -27,13 +27,19 @@ const themes = {
     throw new Error(SECRET);
   },
 };
-const app = createApp({ config: CONFIG, themes, categories: createCategoryRepository(db) });
+const app = createApp({
+  config: CONFIG,
+  themes,
+  categories: createCategoryRepository(db),
+});
 
 let session;
 
 before(async () => {
   const page = await request(app).get("/admin/login").expect(200);
-  const cookie = (page.headers["set-cookie"] ?? []).map((c) => c.split(";")[0]).join("; ");
+  const cookie = (page.headers["set-cookie"] ?? [])
+    .map((c) => c.split(";")[0])
+    .join("; ");
   const token = /name="_csrf" value="([^"]+)"/.exec(page.text)[1];
 
   const res = await request(app)
@@ -59,7 +65,10 @@ describe("the error handler", () => {
 
     assert.match(res.headers["content-type"], /text\/html/);
     assert.match(res.text, /Temporarily unavailable/);
-    assert.ok(!res.text.includes(SECRET), "the error message must not reach the client");
+    assert.ok(
+      !res.text.includes(SECRET),
+      "the error message must not reach the client",
+    );
     assert.ok(!/at [\w.<>]+ \(/.test(res.text), "no stack trace");
     assert.equal(res.headers["cache-control"], "no-store");
   });
@@ -68,8 +77,10 @@ describe("the error handler", () => {
     const logged = t.mock.method(console, "error", () => {});
     await request(app).get("/admin/themes").set("Cookie", session).expect(500);
     assert.ok(
-      logged.mock.calls.some((call) => call.arguments.some((arg) => arg?.message === SECRET)),
-      "the original error is logged"
+      logged.mock.calls.some((call) =>
+        call.arguments.some((arg) => arg?.message === SECRET),
+      ),
+      "the original error is logged",
     );
   });
 

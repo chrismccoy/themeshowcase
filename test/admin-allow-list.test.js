@@ -38,7 +38,11 @@ describe("the allow list setting", () => {
   });
 
   it("lowercases an address written in capitals", () => {
-    const cfg = loadConfig({ ...ADMIN, TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "2001:DB8::1" });
+    const cfg = loadConfig({
+      ...ADMIN,
+      TRUST_PROXY: "1",
+      ADMIN_ALLOWED_IPS: "2001:DB8::1",
+    });
     assert.deepEqual(cfg.adminAllowedIps, ["2001:db8::1"]);
   });
 
@@ -62,19 +66,29 @@ describe("the allow list setting", () => {
 
   it("refuses to start on an entry that is not an address or a range", () => {
     assert.throws(
-      () => loadConfig({ ...ADMIN, TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "203.0.113.4, nonsense" }),
-      /ADMIN_ALLOWED_IPS/
+      () =>
+        loadConfig({
+          ...ADMIN,
+          TRUST_PROXY: "1",
+          ADMIN_ALLOWED_IPS: "203.0.113.4, nonsense",
+        }),
+      /ADMIN_ALLOWED_IPS/,
     );
     assert.throws(
-      () => loadConfig({ ...ADMIN, TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "192.168.1.0/33" }),
-      /ADMIN_ALLOWED_IPS/
+      () =>
+        loadConfig({
+          ...ADMIN,
+          TRUST_PROXY: "1",
+          ADMIN_ALLOWED_IPS: "192.168.1.0/33",
+        }),
+      /ADMIN_ALLOWED_IPS/,
     );
   });
 
   it("refuses to start when the list is set without TRUST_PROXY", () => {
     assert.throws(
       () => loadConfig({ ...ADMIN, ADMIN_ALLOWED_IPS: "203.0.113.4" }),
-      /TRUST_PROXY/
+      /TRUST_PROXY/,
     );
   });
 
@@ -84,7 +98,10 @@ describe("the allow list setting", () => {
 
   it("reads a hop count as a number and anything else as it stands", () => {
     assert.equal(loadConfig({ ...ADMIN, TRUST_PROXY: "2" }).trustProxy, 2);
-    assert.equal(loadConfig({ ...ADMIN, TRUST_PROXY: "loopback" }).trustProxy, "loopback");
+    assert.equal(
+      loadConfig({ ...ADMIN, TRUST_PROXY: "loopback" }).trustProxy,
+      "loopback",
+    );
     assert.equal(loadConfig(ADMIN).trustProxy, false);
   });
 
@@ -96,17 +113,33 @@ describe("the allow list setting", () => {
   it("refuses to start when the list is set with TRUST_PROXY of zero or below", () => {
     for (const trust of ["0", "-1"]) {
       assert.throws(
-        () => loadConfig({ ...ADMIN, ADMIN_ALLOWED_IPS: "203.0.113.4", TRUST_PROXY: trust }),
-        (error) => /ADMIN_ALLOWED_IPS/.test(error.message) && /TRUST_PROXY/.test(error.message),
-        trust
+        () =>
+          loadConfig({
+            ...ADMIN,
+            ADMIN_ALLOWED_IPS: "203.0.113.4",
+            TRUST_PROXY: trust,
+          }),
+        (error) =>
+          /ADMIN_ALLOWED_IPS/.test(error.message) &&
+          /TRUST_PROXY/.test(error.message),
+        trust,
       );
     }
   });
 
   it("reads true and false in any case, ignoring spaces, as booleans", () => {
-    assert.equal(loadConfig({ ...ADMIN, TRUST_PROXY: "true" }).trustProxy, true);
-    assert.equal(loadConfig({ ...ADMIN, TRUST_PROXY: " TRUE " }).trustProxy, true);
-    assert.equal(loadConfig({ ...ADMIN, TRUST_PROXY: "false" }).trustProxy, false);
+    assert.equal(
+      loadConfig({ ...ADMIN, TRUST_PROXY: "true" }).trustProxy,
+      true,
+    );
+    assert.equal(
+      loadConfig({ ...ADMIN, TRUST_PROXY: " TRUE " }).trustProxy,
+      true,
+    );
+    assert.equal(
+      loadConfig({ ...ADMIN, TRUST_PROXY: "false" }).trustProxy,
+      false,
+    );
   });
 });
 
@@ -118,7 +151,12 @@ describe("with no allow list", () => {
 
   it("keeps every admin response out of caches and search results", async () => {
     const app = appWith({});
-    for (const url of ["/admin/login", "/admin", "/admin/nope", "/media/tmp/missing.png"]) {
+    for (const url of [
+      "/admin/login",
+      "/admin",
+      "/admin/nope",
+      "/media/tmp/missing.png",
+    ]) {
       const res = await request(app).get(url);
       assert.equal(res.headers["cache-control"], "no-store", url);
       assert.equal(res.headers["x-robots-tag"], "noindex", url);
@@ -127,7 +165,11 @@ describe("with no allow list", () => {
 
   it("serves the admin scripts", async () => {
     const app = appWith({});
-    for (const url of ["/js/admin-theme-form.js", "/js/theme-form.js", "/js/screenshot.js"]) {
+    for (const url of [
+      "/js/admin-theme-form.js",
+      "/js/theme-form.js",
+      "/js/screenshot.js",
+    ]) {
       await request(app).get(url).expect(200);
     }
   });
@@ -147,7 +189,10 @@ describe("with an allow list that names this address", () => {
   });
 
   it("matches an address Node reports in its IPv4 in IPv6 form", async () => {
-    const app = appWith({ TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "198.51.100.7" });
+    const app = appWith({
+      TRUST_PROXY: "1",
+      ADMIN_ALLOWED_IPS: "198.51.100.7",
+    });
     await request(app)
       .get("/admin/login")
       .set("X-Forwarded-For", "::ffff:198.51.100.7")
@@ -175,27 +220,49 @@ describe("with TRUST_PROXY set to true", () => {
 
 describe("with a range in the allow list", () => {
   it("lets in an address inside the range", async () => {
-    await request(appWith({ TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "127.0.0.0/8" }))
+    await request(
+      appWith({ TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "127.0.0.0/8" }),
+    )
       .get("/admin/login")
       .expect(200);
   });
 
   it("turns away an address outside it", async () => {
-    await request(appWith({ TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "10.0.0.0/8" }))
+    await request(
+      appWith({ TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "10.0.0.0/8" }),
+    )
       .get("/admin/login")
       .expect(403);
   });
 
   it("reads the range the proxy's address is judged against", async () => {
-    const app = appWith({ TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "203.0.113.0/24" });
-    await request(app).get("/admin/login").set("X-Forwarded-For", "203.0.113.99").expect(200);
-    await request(app).get("/admin/login").set("X-Forwarded-For", "203.0.114.1").expect(403);
+    const app = appWith({
+      TRUST_PROXY: "1",
+      ADMIN_ALLOWED_IPS: "203.0.113.0/24",
+    });
+    await request(app)
+      .get("/admin/login")
+      .set("X-Forwarded-For", "203.0.113.99")
+      .expect(200);
+    await request(app)
+      .get("/admin/login")
+      .set("X-Forwarded-For", "203.0.114.1")
+      .expect(403);
   });
 
   it("covers an IPv6 range", async () => {
-    const app = appWith({ TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "2001:db8::/32" });
-    await request(app).get("/admin/login").set("X-Forwarded-For", "2001:db8:5::9").expect(200);
-    await request(app).get("/admin/login").set("X-Forwarded-For", "2001:db9::9").expect(403);
+    const app = appWith({
+      TRUST_PROXY: "1",
+      ADMIN_ALLOWED_IPS: "2001:db8::/32",
+    });
+    await request(app)
+      .get("/admin/login")
+      .set("X-Forwarded-For", "2001:db8:5::9")
+      .expect(200);
+    await request(app)
+      .get("/admin/login")
+      .set("X-Forwarded-For", "2001:db9::9")
+      .expect(403);
   });
 
   it("mixes ranges and exact addresses in one list", async () => {
@@ -203,9 +270,18 @@ describe("with a range in the allow list", () => {
       TRUST_PROXY: "1",
       ADMIN_ALLOWED_IPS: "198.51.100.7, 203.0.113.0/24",
     });
-    await request(app).get("/admin/login").set("X-Forwarded-For", "198.51.100.7").expect(200);
-    await request(app).get("/admin/login").set("X-Forwarded-For", "203.0.113.8").expect(200);
-    await request(app).get("/admin/login").set("X-Forwarded-For", "198.51.100.8").expect(403);
+    await request(app)
+      .get("/admin/login")
+      .set("X-Forwarded-For", "198.51.100.7")
+      .expect(200);
+    await request(app)
+      .get("/admin/login")
+      .set("X-Forwarded-For", "203.0.113.8")
+      .expect(200);
+    await request(app)
+      .get("/admin/login")
+      .set("X-Forwarded-For", "198.51.100.8")
+      .expect(403);
   });
 });
 
@@ -236,7 +312,11 @@ describe("with an allow list that does not name this address", () => {
     await request(app).get("/admin").expect(403);
     await request(app).get("/admin/themes").expect(403);
     await request(app).get("/admin/categories").expect(403);
-    await request(app).post("/admin/login").type("form").send({ username: "chris" }).expect(403);
+    await request(app)
+      .post("/admin/login")
+      .type("form")
+      .send({ username: "chris" })
+      .expect(403);
     await request(app).post("/admin/logout").expect(403);
     await request(app).post("/admin/themes").expect(403);
   });
@@ -257,7 +337,9 @@ describe("with an allow list that does not name this address", () => {
   });
 
   it("refuses temporary screenshots before checking the login", async () => {
-    const res = await request(appWith(env)).get("/media/tmp/shot.png").expect(403);
+    const res = await request(appWith(env))
+      .get("/media/tmp/shot.png")
+      .expect(403);
     assert.equal(res.headers["cache-control"], "no-store");
     assert.equal(res.headers["x-robots-tag"], "noindex");
   });

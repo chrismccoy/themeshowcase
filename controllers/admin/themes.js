@@ -14,7 +14,10 @@ function httpUrl(value) {
 
 const DESCRIPTION_LIMIT = 300;
 
-const themeNotFound = notFound("admin/not-found", () => ({ signedIn: true, title: "Not found" }));
+const themeNotFound = notFound("admin/not-found", () => ({
+  signedIn: true,
+  title: "Not found",
+}));
 
 export function createThemesController({
   themes,
@@ -26,7 +29,11 @@ export function createThemesController({
   screenshotEnabled,
   tempShots,
 }) {
-  const renderForm = createThemeFormView({ categories, maxImageBytes, screenshotEnabled });
+  const renderForm = createThemeFormView({
+    categories,
+    maxImageBytes,
+    screenshotEnabled,
+  });
 
   function removeFile(name) {
     if (!name) return;
@@ -54,7 +61,9 @@ export function createThemesController({
 
     const description = String(body?.description ?? "").trim();
     if (description.length > DESCRIPTION_LIMIT) {
-      errors.push(`The description must be ${DESCRIPTION_LIMIT} characters or fewer.`);
+      errors.push(
+        `The description must be ${DESCRIPTION_LIMIT} characters or fewer.`,
+      );
     }
 
     return {
@@ -87,7 +96,8 @@ export function createThemesController({
       };
     }
 
-    if (req.file && req.uploadType) return { imageFile: upload.keep(req.file), error: null };
+    if (req.file && req.uploadType)
+      return { imageFile: upload.keep(req.file), error: null };
     return { imageFile: undefined, error: null };
   }
 
@@ -106,7 +116,12 @@ export function createThemesController({
     return renderForm(res, {
       title: "Add theme",
       action: "/admin/themes",
-      values: { title: "", url: "", categoryId: categories.list()[0]?.id ?? "", description: "" },
+      values: {
+        title: "",
+        url: "",
+        categoryId: categories.list()[0]?.id ?? "",
+        description: "",
+      },
       errors: [],
       currentImage: null,
     });
@@ -114,7 +129,8 @@ export function createThemesController({
 
   function create(req, res) {
     const { errors, values } = check(req.body);
-    if (req.uploadError && values.mode !== "generate") errors.push(req.uploadError);
+    if (req.uploadError && values.mode !== "generate")
+      errors.push(req.uploadError);
 
     if (errors.length) {
       upload.discard(req.file);

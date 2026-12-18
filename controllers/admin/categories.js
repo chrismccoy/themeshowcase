@@ -39,7 +39,8 @@ export function createCategoriesController({ categories, flash }) {
     const name = String(req.body?.name ?? "").trim();
     if (!name) return back(res, "A category needs a name.", "warn");
 
-    if (!categories.findById(req.params.id)) return back(res, "That category no longer exists.", "warn");
+    if (!categories.findById(req.params.id))
+      return back(res, "That category no longer exists.", "warn");
 
     try {
       categories.rename(req.params.id, name);
@@ -59,7 +60,7 @@ export function createCategoriesController({ categories, flash }) {
       return back(
         res,
         `${category.name} still holds ${held} ${held === 1 ? "theme" : "themes"}. Move or delete them first.`,
-        "warn"
+        "warn",
       );
     }
 

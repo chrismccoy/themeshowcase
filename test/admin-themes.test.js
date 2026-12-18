@@ -1,6 +1,13 @@
 import { describe, it, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, existsSync, writeFileSync, readdirSync, mkdirSync } from "node:fs";
+import {
+  mkdtempSync,
+  rmSync,
+  existsSync,
+  writeFileSync,
+  readdirSync,
+  mkdirSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import request from "supertest";
@@ -17,7 +24,7 @@ const PASSWORD_HASH = await hashPassword(PASSWORD);
 
 const PNG = Buffer.from(
   "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c6360000002000100ffff03000006000557bfabd40000000049454e44ae426082",
-  "hex"
+  "hex",
 );
 
 let uploadDir;
@@ -35,7 +42,8 @@ after(() => {
 
 beforeEach(async () => {
   uploadDir = mkdtempSync(path.join(tmpdir(), "standalone-themes-"));
-  for (const entry of SAMPLE) writeFileSync(path.join(uploadDir, entry.imageFile), PNG);
+  for (const entry of SAMPLE)
+    writeFileSync(path.join(uploadDir, entry.imageFile), PNG);
 
   config = loadConfig({
     ADMIN_USERNAME: "chris",
@@ -50,7 +58,9 @@ beforeEach(async () => {
   app = createApp({ config, themes, categories });
 
   const page = await request(app).get("/admin/login").expect(200);
-  csrfCookie = (page.headers["set-cookie"] ?? []).map((c) => c.split(";")[0]).join("; ");
+  csrfCookie = (page.headers["set-cookie"] ?? [])
+    .map((c) => c.split(";")[0])
+    .join("; ");
   token = /name="_csrf" value="([^"]+)"/.exec(page.text)[1];
 
   const res = await request(app)
@@ -68,11 +78,19 @@ beforeEach(async () => {
 const cookies = () => `${session}; ${csrfCookie}`;
 const get = (url) => request(app).get(url).set("Cookie", cookies());
 const post = (url, body = {}) =>
-  request(app).post(url).set("Cookie", cookies()).type("form").send({ _csrf: token, ...body });
+  request(app)
+    .post(url)
+    .set("Cookie", cookies())
+    .type("form")
+    .send({ _csrf: token, ...body });
 
 function upload(url, fields, file = PNG, filename = "shot.png") {
-  const req = request(app).post(url).set("Cookie", cookies()).field("_csrf", token);
-  for (const [key, value] of Object.entries(fields)) req.field(key, String(value));
+  const req = request(app)
+    .post(url)
+    .set("Cookie", cookies())
+    .field("_csrf", token);
+  for (const [key, value] of Object.entries(fields))
+    req.field(key, String(value));
   return file ? req.attach("image", file, filename) : req;
 }
 
@@ -81,7 +99,8 @@ const names = () => themes.list().map((theme) => theme.name);
 describe("GET /admin/themes", () => {
   it("lists every theme in order", async () => {
     const res = await get("/admin/themes").expect(200);
-    for (const name of ["Aurora", "Basalt", "Cinder"]) assert.ok(res.text.includes(name));
+    for (const name of ["Aurora", "Basalt", "Cinder"])
+      assert.ok(res.text.includes(name));
   });
 
   it("shows each screenshot through the media route", async () => {
@@ -131,7 +150,9 @@ describe("GET /admin/themes", () => {
     const res = await get("/admin/themes").expect(200);
     const doc = new JSDOM(res.text).window.document;
     const value = (id) =>
-      doc.querySelector(`form[action="/admin/themes/${id}/pin"] input[name="pinned"]`).value;
+      doc.querySelector(
+        `form[action="/admin/themes/${id}/pin"] input[name="pinned"]`,
+      ).value;
     assert.equal(value(1), "0");
     assert.equal(value(2), "1");
   });
@@ -165,7 +186,10 @@ describe("GET /admin/themes/new and /:id/edit", () => {
     const zone = doc.getElementById("drop-zone");
     assert.ok(zone, "there should be a drop zone");
     const input = zone.querySelector('input[type="file"]#image');
-    assert.ok(input, "the real chooser must live inside it, so the form works without scripts");
+    assert.ok(
+      input,
+      "the real chooser must live inside it, so the form works without scripts",
+    );
     assert.equal(input.getAttribute("name"), "image");
     assert.ok(input.hasAttribute("required"));
     assert.match(input.getAttribute("accept"), /image\/png/);
@@ -173,7 +197,9 @@ describe("GET /admin/themes/new and /:id/edit", () => {
 
   it("says the size limit and the formats before anything is chosen", async () => {
     const res = await get("/admin/themes/new").expect(200);
-    const text = new JSDOM(res.text).window.document.getElementById("drop-zone").textContent;
+    const text = new JSDOM(res.text).window.document.getElementById(
+      "drop-zone",
+    ).textContent;
     assert.match(text, /5 MB/);
     assert.match(text, /PNG/);
     assert.match(text, /GIF/);
@@ -181,14 +207,18 @@ describe("GET /admin/themes/new and /:id/edit", () => {
 
   it("shows the current screenshot as the starting preview when editing", async () => {
     const res = await get("/admin/themes/1/edit").expect(200);
-    const preview = new JSDOM(res.text).window.document.getElementById("drop-preview");
+    const preview = new JSDOM(res.text).window.document.getElementById(
+      "drop-preview",
+    );
     assert.equal(preview.getAttribute("src"), "/media/theme/1");
     assert.equal(preview.classList.contains("hidden"), false);
   });
 
   it("starts with no preview when adding", async () => {
     const res = await get("/admin/themes/new").expect(200);
-    const preview = new JSDOM(res.text).window.document.getElementById("drop-preview");
+    const preview = new JSDOM(res.text).window.document.getElementById(
+      "drop-preview",
+    );
     assert.equal(preview.classList.contains("hidden"), true);
   });
 
@@ -203,13 +233,20 @@ describe("GET /admin/themes/new and /:id/edit", () => {
   });
 
   it("shows the admin 404 page for a theme that does not exist", async () => {
-    const res = await get("/admin/themes/99/edit").set("Accept", "text/html").expect(404);
+    const res = await get("/admin/themes/99/edit")
+      .set("Accept", "text/html")
+      .expect(404);
     assert.match(res.headers["content-type"], /text\/html/);
     assert.equal(res.headers["cache-control"], "no-store");
     const doc = new JSDOM(res.text).window.document;
     assert.match(doc.querySelector("h1").textContent, /not found/i);
-    const links = [...doc.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-    assert.ok(links.includes("/admin"), "a signed-in admin is offered the dashboard");
+    const links = [...doc.querySelectorAll("a")].map((a) =>
+      a.getAttribute("href"),
+    );
+    assert.ok(
+      links.includes("/admin"),
+      "a signed-in admin is offered the dashboard",
+    );
   });
 });
 
@@ -224,11 +261,17 @@ describe("POST /admin/themes", () => {
     assert.ok(names().includes("Dune"));
 
     const created = themes.list().find((theme) => theme.name === "Dune");
-    assert.ok(existsSync(path.join(uploadDir, themes.findById(created.id).imageFile)));
+    assert.ok(
+      existsSync(path.join(uploadDir, themes.findById(created.id).imageFile)),
+    );
   });
 
   it("refuses a blank title", async () => {
-    await upload("/admin/themes", { title: "   ", url: "https://dune.test", categoryId: 1 });
+    await upload("/admin/themes", {
+      title: "   ",
+      url: "https://dune.test",
+      categoryId: 1,
+    });
     assert.equal(themes.list().length, 3);
   });
 
@@ -242,18 +285,30 @@ describe("POST /admin/themes", () => {
   });
 
   it("refuses a category that does not exist", async () => {
-    await upload("/admin/themes", { title: "Dune", url: "https://dune.test", categoryId: 99 });
+    await upload("/admin/themes", {
+      title: "Dune",
+      url: "https://dune.test",
+      categoryId: 99,
+    });
     assert.equal(themes.list().length, 3);
   });
 
   it("refuses a creation with no screenshot", async () => {
-    await upload("/admin/themes", { title: "Dune", url: "https://dune.test", categoryId: 1 }, null);
+    await upload(
+      "/admin/themes",
+      { title: "Dune", url: "https://dune.test", categoryId: 1 },
+      null,
+    );
     assert.equal(themes.list().length, 3);
   });
 
   it("leaves nothing on disk when it refuses", async () => {
     const before = readdirSync(uploadDir).length;
-    await upload("/admin/themes", { title: "", url: "https://dune.test", categoryId: 1 });
+    await upload("/admin/themes", {
+      title: "",
+      url: "https://dune.test",
+      categoryId: 1,
+    });
     assert.equal(readdirSync(uploadDir).length, before);
   });
 });
@@ -284,7 +339,10 @@ describe("POST /admin/themes/:id", () => {
     const after = themes.findById(1).imageFile;
     assert.notEqual(after, before);
     assert.ok(existsSync(path.join(uploadDir, after)));
-    assert.ok(!existsSync(path.join(uploadDir, before)), "the replaced file must be deleted");
+    assert.ok(
+      !existsSync(path.join(uploadDir, before)),
+      "the replaced file must be deleted",
+    );
   });
 
   it("refuses a bad address and changes nothing", async () => {
@@ -311,11 +369,18 @@ describe("descriptions", () => {
       description: "A spare theme for long reads.",
     });
     const created = themes.list().find((theme) => theme.name === "Dune");
-    assert.equal(themes.findById(created.id).description, "A spare theme for long reads.");
+    assert.equal(
+      themes.findById(created.id).description,
+      "A spare theme for long reads.",
+    );
   });
 
   it("accepts a theme with no description at all", async () => {
-    await upload("/admin/themes", { title: "Dune", url: "https://dune.test", categoryId: 1 });
+    await upload("/admin/themes", {
+      title: "Dune",
+      url: "https://dune.test",
+      categoryId: 1,
+    });
     const created = themes.list().find((theme) => theme.name === "Dune");
     assert.equal(themes.findById(created.id).description, "");
   });
@@ -389,7 +454,10 @@ describe("POST /admin/themes/:id/delete", () => {
     const file = themes.findById(2).imageFile;
     await post("/admin/themes/2/delete").expect(302);
     assert.equal(themes.findById(2), undefined);
-    assert.ok(!existsSync(path.join(uploadDir, file)), "the screenshot must be deleted too");
+    assert.ok(
+      !existsSync(path.join(uploadDir, file)),
+      "the screenshot must be deleted too",
+    );
   });
 });
 
@@ -483,9 +551,21 @@ describe("the guard", () => {
     await request(app).get("/admin/themes").expect(302);
     await request(app).get("/admin/themes/new").expect(302);
     await request(app).get("/admin/themes/1/edit").expect(302);
-    await request(app).post("/admin/themes").type("form").send({ title: "Sneaky" }).expect(403);
-    await request(app).post("/admin/themes/1").type("form").send({ title: "Sneaky" }).expect(403);
-    await request(app).post("/admin/themes/1/delete").type("form").send({}).expect(403);
+    await request(app)
+      .post("/admin/themes")
+      .type("form")
+      .send({ title: "Sneaky" })
+      .expect(403);
+    await request(app)
+      .post("/admin/themes/1")
+      .type("form")
+      .send({ title: "Sneaky" })
+      .expect(403);
+    await request(app)
+      .post("/admin/themes/1/delete")
+      .type("form")
+      .send({})
+      .expect(403);
     await request(app)
       .post("/admin/themes/1/move")
       .type("form")
@@ -504,7 +584,11 @@ describe("the guard", () => {
 
 describe("what the public page shows", () => {
   it("shows a theme created through the dashboard", async () => {
-    await upload("/admin/themes", { title: "Dune", url: "https://dune.test", categoryId: 1 });
+    await upload("/admin/themes", {
+      title: "Dune",
+      url: "https://dune.test",
+      categoryId: 1,
+    });
     const res = await request(app).get("/").expect(200);
     assert.ok(res.text.includes("Dune"));
   });
@@ -532,7 +616,7 @@ describe("saving a generated screenshot", () => {
         mode: "generate",
         generatedFile: name,
       },
-      null
+      null,
     ).expect(302);
 
     const listed = themes.list().find((theme) => theme.name === "Delta");
@@ -558,7 +642,7 @@ describe("saving a generated screenshot", () => {
         mode: "generate",
         generatedFile: name,
       },
-      null
+      null,
     ).expect(302);
 
     const after = themes.findById(1).imageFile;
@@ -578,13 +662,13 @@ describe("saving a generated screenshot", () => {
         mode: "generate",
         generatedFile: "../../themes.db",
       },
-      null
+      null,
     ).expect(200);
 
     assert.match(res.text, /screenshot/i);
     assert.equal(
       themes.list().some((theme) => theme.name === "Echo"),
-      false
+      false,
     );
   });
 
@@ -601,7 +685,7 @@ describe("saving a generated screenshot", () => {
         mode: "generate",
         generatedFile: "",
       },
-      null
+      null,
     ).expect(302);
 
     assert.equal(themes.findById(1).imageFile, before);
@@ -619,7 +703,10 @@ describe("saving a generated screenshot", () => {
 
     const listed = themes.list().find((theme) => theme.name === "Foxtrot");
     assert.ok(listed);
-    assert.equal(existsSync(path.join(uploadDir, themes.findById(listed.id).imageFile)), true);
+    assert.equal(
+      existsSync(path.join(uploadDir, themes.findById(listed.id).imageFile)),
+      true,
+    );
   });
 
   it("ignores a waiting capture when the mode is upload", async () => {
@@ -652,8 +739,12 @@ describe("when saving an edited theme fails", () => {
   }
 
   function uploadTo(target, url, fields, file = PNG) {
-    const req = request(target).post(url).set("Cookie", cookies()).field("_csrf", token);
-    for (const [key, value] of Object.entries(fields)) req.field(key, String(value));
+    const req = request(target)
+      .post(url)
+      .set("Cookie", cookies())
+      .field("_csrf", token);
+    for (const [key, value] of Object.entries(fields))
+      req.field(key, String(value));
     return file ? req.attach("image", file, "shot.png") : req;
   }
 
@@ -675,9 +766,16 @@ describe("when saving an edited theme fails", () => {
     }).expect(200);
 
     assert.match(res.text, /could not be saved/);
-    assert.deepEqual(filesInUploadDir(), before, "the new upload must not be left behind");
+    assert.deepEqual(
+      filesInUploadDir(),
+      before,
+      "the new upload must not be left behind",
+    );
     assert.equal(themes.findById(1).title, "Aurora");
-    assert.equal(existsSync(path.join(uploadDir, themes.findById(1).imageFile)), true);
+    assert.equal(
+      existsSync(path.join(uploadDir, themes.findById(1).imageFile)),
+      true,
+    );
   });
 
   it("removes the promoted screenshot too", async () => {
@@ -697,10 +795,14 @@ describe("when saving an edited theme fails", () => {
         mode: "generate",
         generatedFile: name,
       },
-      null
+      null,
     ).expect(200);
 
-    assert.deepEqual(filesInUploadDir(), before, "the promoted file must not be left behind");
+    assert.deepEqual(
+      filesInUploadDir(),
+      before,
+      "the promoted file must not be left behind",
+    );
   });
 });
 
@@ -720,7 +822,7 @@ describe("editing a theme that was deleted meanwhile", () => {
         mode: "generate",
         generatedFile: name,
       },
-      null
+      null,
     ).expect(302);
 
     assert.equal(res.headers.location, "/admin/themes");

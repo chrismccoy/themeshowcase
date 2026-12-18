@@ -13,7 +13,9 @@ export function adminAllowList(allowed, { brand } = {}) {
     if (matchesAny(entries, address)) return next();
 
     res.status(403);
-    return noStore(req, res, () => res.render("admin/forbidden", { title: "Forbidden", address, brand }));
+    return noStore(req, res, () =>
+      res.render("admin/forbidden", { title: "Forbidden", address, brand }),
+    );
   };
 }
 
@@ -28,7 +30,8 @@ export function guardPaths(urls, guard) {
       return next();
     }
     let normalized = path.posix.normalize(decoded);
-    while (normalized.length > 1 && normalized.endsWith("/")) normalized = normalized.slice(0, -1);
+    while (normalized.length > 1 && normalized.endsWith("/"))
+      normalized = normalized.slice(0, -1);
     if (targets.has(normalized.toLowerCase())) return guard(req, res, next);
     return next();
   };

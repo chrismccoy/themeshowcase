@@ -10,7 +10,7 @@ import { createUpload } from "../middleware/upload.js";
 
 const PNG = Buffer.from(
   "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c6360000002000100ffff03000006000557bfabd40000000049454e44ae426082",
-  "hex"
+  "hex",
 );
 
 let uploadDir;
@@ -37,14 +37,19 @@ function app({ maxBytes = 1_000_000 } = {}) {
       if (req.file) upload.discard(req.file);
       return res.status(400).json({ error: req.uploadError });
     }
-    return res.json({ stored: upload.keep(req.file), type: req.uploadType.mime });
+    return res.json({
+      stored: upload.keep(req.file),
+      type: req.uploadType.mime,
+    });
   });
 
   return a;
 }
 
 const cookieFrom = (res) =>
-  (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("csrf="))?.split(";")[0];
+  (res.headers["set-cookie"] ?? [])
+    .find((c) => c.startsWith("csrf="))
+    ?.split(";")[0];
 
 async function send(a, { filename, contents, field = "image" }) {
   const page = await request(a).get("/form").expect(200);
@@ -59,7 +64,10 @@ const filesIn = () => readdirSync(uploadDir);
 
 describe("createUpload", () => {
   it("accepts a picture and stores it under a generated name", async () => {
-    const res = await send(app(), { filename: "holiday snap.png", contents: PNG });
+    const res = await send(app(), {
+      filename: "holiday snap.png",
+      contents: PNG,
+    });
     assert.equal(res.status, 200);
     assert.equal(res.body.type, "image/png");
     assert.match(res.body.stored, /^[0-9a-f]{32}\.png$/);
@@ -67,7 +75,10 @@ describe("createUpload", () => {
   });
 
   it("keeps nothing the uploader chose in the stored name", async () => {
-    const res = await send(app(), { filename: "../../escape.png", contents: PNG });
+    const res = await send(app(), {
+      filename: "../../escape.png",
+      contents: PNG,
+    });
     assert.equal(res.status, 200);
     assert.ok(!res.body.stored.includes("escape"));
     assert.ok(!res.body.stored.includes(".."));
@@ -80,14 +91,20 @@ describe("createUpload", () => {
       contents: Buffer.from("#!/bin/sh\nrm -rf /\n"),
     });
     assert.equal(res.status, 400);
-    assert.equal(filesIn().length, before, "the refused upload must not be left on disk");
+    assert.equal(
+      filesIn().length,
+      before,
+      "the refused upload must not be left on disk",
+    );
   });
 
   it("refuses an SVG", async () => {
     const before = filesIn().length;
     const res = await send(app(), {
       filename: "logo.svg",
-      contents: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
+      contents: Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+      ),
     });
     assert.equal(res.status, 400);
     assert.equal(filesIn().length, before);
@@ -101,16 +118,25 @@ describe("createUpload", () => {
   it("refuses a file over the size limit", async () => {
     const before = filesIn().length;
     const big = Buffer.concat([PNG, Buffer.alloc(2000)]);
-    const res = await send(app({ maxBytes: 500 }), { filename: "big.png", contents: big });
+    const res = await send(app({ maxBytes: 500 }), {
+      filename: "big.png",
+      contents: big,
+    });
     assert.equal(res.status, 400);
     assert.equal(filesIn().length, before);
   });
 
   it("refuses a request with no forgery token, after parsing it", async () => {
     const before = filesIn().length;
-    const res = await request(app()).post("/save").attach("image", PNG, "a.png");
+    const res = await request(app())
+      .post("/save")
+      .attach("image", PNG, "a.png");
     assert.equal(res.status, 403);
-    assert.equal(filesIn().length, before, "a refused request must leave nothing behind");
+    assert.equal(
+      filesIn().length,
+      before,
+      "a refused request must leave nothing behind",
+    );
   });
 
   it("refuses a request whose token does not match the cookie", async () => {

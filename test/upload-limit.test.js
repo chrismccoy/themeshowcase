@@ -16,7 +16,7 @@ const PASSWORD = "correct horse battery staple";
 
 const PNG = Buffer.from(
   "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c6360000002000100ffff03000006000557bfabd40000000049454e44ae426082",
-  "hex"
+  "hex",
 );
 
 let uploadDir;
@@ -48,7 +48,9 @@ beforeEach(async () => {
   });
 
   const page = await request(app).get("/admin/login").expect(200);
-  csrfCookie = (page.headers["set-cookie"] ?? []).map((c) => c.split(";")[0]).join("; ");
+  csrfCookie = (page.headers["set-cookie"] ?? [])
+    .map((c) => c.split(";")[0])
+    .join("; ");
   token = /name="_csrf" value="([^"]+)"/.exec(page.text)[1];
 
   const res = await request(app)
@@ -69,7 +71,10 @@ const filesIn = () =>
     .map((entry) => entry.name);
 
 function send(bytes) {
-  const contents = Buffer.concat([PNG, Buffer.alloc(Math.max(0, bytes - PNG.length))]);
+  const contents = Buffer.concat([
+    PNG,
+    Buffer.alloc(Math.max(0, bytes - PNG.length)),
+  ]);
   return request(app)
     .post("/admin/themes")
     .set("Cookie", `${session}; ${csrfCookie}`)
@@ -90,7 +95,11 @@ function part(disposition, body, type) {
     `--${BOUNDARY}\r\nContent-Disposition: form-data; ${disposition}\r\n` +
     (type ? `Content-Type: ${type}\r\n` : "") +
     "\r\n";
-  return Buffer.concat([Buffer.from(head), Buffer.from(body), Buffer.from("\r\n")]);
+  return Buffer.concat([
+    Buffer.from(head),
+    Buffer.from(body),
+    Buffer.from("\r\n"),
+  ]);
 }
 
 function postSlowly(cookie, pieces) {
@@ -120,7 +129,7 @@ function postSlowly(cookie, pieces) {
             text += chunk;
           });
           res.on("end", () => finish({ status: res.statusCode, text }));
-        }
+        },
       );
       req.on("error", (error) => finish(null, error));
 
@@ -138,7 +147,10 @@ describe("the configured screenshot size limit", () => {
     const res = await send(4096);
     assert.equal(res.status, 200);
     assert.match(res.text, /larger than the 2 KB limit/);
-    assert.ok(!res.text.includes("NaN"), "the limit must be a number in the message");
+    assert.ok(
+      !res.text.includes("NaN"),
+      "the limit must be a number in the message",
+    );
   });
 
   it("leaves nothing behind when it refuses", async () => {
@@ -157,7 +169,11 @@ describe("the configured screenshot size limit", () => {
     const nextBoundary = Buffer.from(`--${BOUNDARY}\r\n`);
     const res = await postSlowly(`${session}; ${csrfCookie}`, [
       part('name="title"', "Too big"),
-      part('name="image"; filename="shot.png"', Buffer.concat([PNG, Buffer.alloc(8192)]), "image/png"),
+      part(
+        'name="image"; filename="shot.png"',
+        Buffer.concat([PNG, Buffer.alloc(8192)]),
+        "image/png",
+      ),
       nextBoundary,
       PAUSE,
       tokenPart.subarray(nextBoundary.length),
@@ -191,7 +207,10 @@ describe("the configured screenshot size limit", () => {
       .attach("image", contents, "shot.png")
       .expect(413);
 
-    const list = await request(app).get("/admin/themes").set("Cookie", session).expect(200);
+    const list = await request(app)
+      .get("/admin/themes")
+      .set("Cookie", session)
+      .expect(200);
     assert.ok(!list.text.includes("Forged"));
   });
 });

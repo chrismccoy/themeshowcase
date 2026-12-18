@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const PLACEHOLDER = fs.readFileSync(path.join(rootDir, "public", "img", "placeholder.svg"));
+const PLACEHOLDER = fs.readFileSync(
+  path.join(rootDir, "public", "img", "placeholder.svg"),
+);
 
 const HIT_MAX_AGE_SECONDS = 300;
 
@@ -23,14 +25,22 @@ export function createTempMediaHandler({ tempShots }) {
     const name = String(req.params.name ?? "");
 
     if (!tempShots.isValidName(name)) {
-      return res.status(404).set("Cache-Control", "no-store").type("txt").send("Not found");
+      return res
+        .status(404)
+        .set("Cache-Control", "no-store")
+        .type("txt")
+        .send("Not found");
     }
 
     res.set("Cache-Control", "no-store");
 
     return res.sendFile(tempShots.pathOf(name), (error) => {
       if (error && !res.headersSent) {
-        res.status(404).set("Cache-Control", "no-store").type("txt").send("Not found");
+        res
+          .status(404)
+          .set("Cache-Control", "no-store")
+          .type("txt")
+          .send("Not found");
       }
     });
   };
@@ -53,7 +63,11 @@ export function createMediaHandler({ config, themes }) {
     }
 
     if (!imageFile) {
-      return res.status(404).set("Cache-Control", "no-store").type("txt").send("Not found");
+      return res
+        .status(404)
+        .set("Cache-Control", "no-store")
+        .type("txt")
+        .send("Not found");
     }
 
     const file = path.resolve(uploadDir, imageFile);

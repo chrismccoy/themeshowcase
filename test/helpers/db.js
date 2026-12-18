@@ -3,10 +3,12 @@ import { openDatabase } from "../../lib/db.js";
 export function freshDb(entries = []) {
   const db = openDatabase(":memory:");
 
-  const insertCategory = db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)");
+  const insertCategory = db.prepare(
+    "INSERT INTO categories (name, position) VALUES (?, ?)",
+  );
   const insertTheme = db.prepare(
     "INSERT INTO themes (title, url, category_id, image_file, description, position, created_at)" +
-      " VALUES (?, ?, ?, ?, ?, ?, ?)"
+      " VALUES (?, ?, ?, ?, ?, ?, ?)",
   );
 
   const categoryIds = new Map();
@@ -23,7 +25,7 @@ export function freshDb(entries = []) {
       entry.imageFile ?? `${entry.title.toLowerCase()}.png`,
       entry.description ?? "",
       index + 1,
-      new Date(Date.UTC(2026, 0, entries.length - index)).toISOString()
+      new Date(Date.UTC(2026, 0, entries.length - index)).toISOString(),
     );
   });
 
@@ -31,7 +33,22 @@ export function freshDb(entries = []) {
 }
 
 export const SAMPLE = [
-  { title: "Aurora", url: "https://aurora.test", category: "Blog", imageFile: "aurora.png" },
-  { title: "Basalt", url: "https://basalt.test", category: "Portfolio", imageFile: "basalt.png" },
-  { title: "Cinder", url: "https://cinder.test", category: "Blog", imageFile: "cinder.png" },
+  {
+    title: "Aurora",
+    url: "https://aurora.test",
+    category: "Blog",
+    imageFile: "aurora.png",
+  },
+  {
+    title: "Basalt",
+    url: "https://basalt.test",
+    category: "Portfolio",
+    imageFile: "basalt.png",
+  },
+  {
+    title: "Cinder",
+    url: "https://cinder.test",
+    category: "Blog",
+    imageFile: "cinder.png",
+  },
 ];

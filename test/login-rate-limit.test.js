@@ -84,7 +84,11 @@ describe("createLoginRateLimit", () => {
   });
 
   it("tracks a bounded number of addresses, forgetting the oldest first", () => {
-    const limiter = createLoginRateLimit({ maxAttempts: 1, windowMinutes: 15, maxEntries: 2 });
+    const limiter = createLoginRateLimit({
+      maxAttempts: 1,
+      windowMinutes: 15,
+      maxEntries: 2,
+    });
     const from = (ip) => ({ ip });
     const blocked = (ip) => blockedBy(limiter, ip);
 
@@ -93,7 +97,11 @@ describe("createLoginRateLimit", () => {
     assert.equal(blocked("10.0.0.1"), true);
 
     limiter.recordFailure(from("10.0.0.3"));
-    assert.equal(blocked("10.0.0.1"), false, "the oldest address must be dropped at the cap");
+    assert.equal(
+      blocked("10.0.0.1"),
+      false,
+      "the oldest address must be dropped at the cap",
+    );
     assert.equal(blocked("10.0.0.2"), true);
     assert.equal(blocked("10.0.0.3"), true);
   });
@@ -101,7 +109,11 @@ describe("createLoginRateLimit", () => {
   it("still frees an address when an older one has started a new window", () => {
     let clock = 0;
     const windowMs = 15 * 60 * 1000;
-    const limiter = createLoginRateLimit({ maxAttempts: 1, windowMinutes: 15, now: () => clock });
+    const limiter = createLoginRateLimit({
+      maxAttempts: 1,
+      windowMinutes: 15,
+      now: () => clock,
+    });
     const from = (ip) => ({ ip });
     const blocked = (ip) => blockedBy(limiter, ip);
 

@@ -88,7 +88,8 @@ export function createScreenshotController({
 
   function refuse(req, res, code, status) {
     const error = messageFor(code, limitText);
-    if (wantsJson(req)) return res.status(status ?? 422).json({ ok: false, error });
+    if (wantsJson(req))
+      return res.status(status ?? 422).json({ ok: false, error });
     if (status) res.status(status);
     return renderPage(req, res, [error], "");
   }
@@ -104,7 +105,9 @@ export function createScreenshotController({
     const file = tempShots.pathOf(name);
 
     try {
-      await capture(checked.url, tempShots.dir, name, { fullPage: wantsWholePage(req) });
+      await capture(checked.url, tempShots.dir, name, {
+        fullPage: wantsWholePage(req),
+      });
     } catch (error) {
       tempShots.remove(name);
       return refuse(req, res, error?.code ?? "engine");
@@ -129,7 +132,11 @@ export function createScreenshotController({
     }
 
     if (wantsJson(req)) {
-      return res.json({ ok: true, generatedFile: name, preview: `/media/tmp/${name}` });
+      return res.json({
+        ok: true,
+        generatedFile: name,
+        preview: `/media/tmp/${name}`,
+      });
     }
 
     return renderPage(req, res, [], name);

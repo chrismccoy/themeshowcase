@@ -1,7 +1,9 @@
 import { JSDOM } from "jsdom";
 
 export function installDom(html) {
-  const dom = new JSDOM("<!doctype html><html><head></head><body></body></html>");
+  const dom = new JSDOM(
+    "<!doctype html><html><head></head><body></body></html>",
+  );
 
   dom.window.document.documentElement.innerHTML = html
     .replace(/^[\s\S]*?<html[^>]*>/, "")

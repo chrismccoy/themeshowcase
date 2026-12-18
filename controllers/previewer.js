@@ -1,4 +1,8 @@
-import { createStore, selectActive, selectCategories } from "../shared/store.js";
+import {
+  createStore,
+  selectActive,
+  selectCategories,
+} from "../shared/store.js";
 import { buildCounters, buildRowsHtml } from "../shared/view-model.js";
 import { themeItem, categoryPill } from "../shared/templates.js";
 import { safeJson } from "../utils/safe-json.js";

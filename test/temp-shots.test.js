@@ -44,7 +44,10 @@ describe("createTempShots", () => {
     const kept = shots.promote(name);
 
     assert.match(kept, /^[0-9a-f]{32}\.png$/);
-    assert.equal(fs.readFileSync(path.join(uploadDir, kept), "utf8"), "picture");
+    assert.equal(
+      fs.readFileSync(path.join(uploadDir, kept), "utf8"),
+      "picture",
+    );
     assert.equal(fs.existsSync(shots.pathOf(name)), false);
   });
 
@@ -117,7 +120,11 @@ describe("createTempShots", () => {
     const timer = shots.startSweeping(10);
     try {
       fs.rmSync(uploadDir, { recursive: true, force: true });
-      for (let waited = 0; errors.mock.callCount() < 2 && waited < 1000; waited += 10) {
+      for (
+        let waited = 0;
+        errors.mock.callCount() < 2 && waited < 1000;
+        waited += 10
+      ) {
         await new Promise((resolve) => setTimeout(resolve, 10));
       }
       assert.ok(errors.mock.callCount() >= 2);

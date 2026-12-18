@@ -31,17 +31,19 @@ if (existing > 0) {
   process.exit(0);
 }
 
-const placeholder = fs.readFileSync(path.join(rootDir, "public", "img", "placeholder.svg"));
+const placeholder = fs.readFileSync(
+  path.join(rootDir, "public", "img", "placeholder.svg"),
+);
 
 const insertCategory = db.prepare(
   "INSERT INTO categories (name, position)" +
     " SELECT ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM categories)" +
-    " WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = ?)"
+    " WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = ?)",
 );
 const findCategory = db.prepare("SELECT id FROM categories WHERE name = ?");
 const insertTheme = db.prepare(
   "INSERT INTO themes (title, url, category_id, image_file, position, created_at)" +
-    " VALUES (?, ?, ?, ?, ?, ?)"
+    " VALUES (?, ?, ?, ?, ?, ?)",
 );
 
 const files = THEMES.map(() => `${crypto.randomBytes(16).toString("hex")}.svg`);
@@ -61,7 +63,7 @@ const seed = db.transaction(() => {
       ids.get(theme.category),
       files[index],
       index + 1,
-      new Date().toISOString()
+      new Date().toISOString(),
     );
   });
 
@@ -74,4 +76,6 @@ for (const file of files) {
   fs.writeFileSync(path.join(uploadDir, file), placeholder, { flag: "wx" });
 }
 
-console.log(`Seeded ${addedCategories} new categories and ${THEMES.length} themes.`);
+console.log(
+  `Seeded ${addedCategories} new categories and ${THEMES.length} themes.`,
+);

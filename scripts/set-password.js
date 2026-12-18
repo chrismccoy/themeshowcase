@@ -2,7 +2,10 @@ import readline from "node:readline";
 import { hashPassword } from "../lib/password.js";
 
 async function askTwice() {
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
 
   const write = rl.output.write.bind(rl.output);
   let muted = false;
@@ -28,11 +31,16 @@ async function askTwice() {
 async function readPiped() {
   const chunks = [];
   for await (const chunk of process.stdin) chunks.push(chunk);
-  const password = Buffer.concat(chunks).toString("utf8").split("\n")[0].replace(/\r$/, "");
+  const password = Buffer.concat(chunks)
+    .toString("utf8")
+    .split("\n")[0]
+    .replace(/\r$/, "");
   return { password, again: password };
 }
 
-const { password, again } = process.stdin.isTTY ? await askTwice() : await readPiped();
+const { password, again } = process.stdin.isTTY
+  ? await askTwice()
+  : await readPiped();
 
 if (!password) {
   console.error("Nothing typed. No hash produced.");

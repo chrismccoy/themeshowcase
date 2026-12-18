@@ -23,7 +23,9 @@ export function createAuthController({ config, sessions, rateLimit }) {
     }
 
     rateLimit.recordFailure(req);
-    return res.status(401).render("admin/login", { title: "Log in", error: REFUSAL });
+    return res
+      .status(401)
+      .render("admin/login", { title: "Log in", error: REFUSAL });
   }
 
   function logout(req, res) {

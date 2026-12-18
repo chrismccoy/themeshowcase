@@ -1,6 +1,12 @@
 import { humanBytes } from "../../shared/bytes.js";
 
-const ACCEPTED = ["image/png", "image/jpeg", "image/webp", "image/avif", "image/gif"];
+const ACCEPTED = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/avif",
+  "image/gif",
+];
 
 export function startThemeForm({ root, win }) {
   const zone = root.getElementById("drop-zone");
@@ -54,7 +60,9 @@ export function startThemeForm({ root, win }) {
     }
 
     if (Number.isFinite(maxBytes) && file.size > maxBytes) {
-      refuse(`That picture is ${humanBytes(file.size)}, over the ${maxText} limit.`);
+      refuse(
+        `That picture is ${humanBytes(file.size)}, over the ${maxText} limit.`,
+      );
       return;
     }
 

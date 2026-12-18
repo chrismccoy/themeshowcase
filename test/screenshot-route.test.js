@@ -16,7 +16,7 @@ const PASSWORD = "correct horse battery staple";
 
 const PNG = Buffer.from(
   "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c6360000002000100ffff03000006000557bfabd40000000049454e44ae426082",
-  "hex"
+  "hex",
 );
 
 let uploadDir;
@@ -53,7 +53,9 @@ async function build({ enabled = true, capture, prepare } = {}) {
   });
 
   const page = await request(app).get("/admin/login").expect(200);
-  csrfCookie = (page.headers["set-cookie"] ?? []).map((c) => c.split(";")[0]).join("; ");
+  csrfCookie = (page.headers["set-cookie"] ?? [])
+    .map((c) => c.split(";")[0])
+    .join("; ");
   token = /name="_csrf" value="([^"]+)"/.exec(page.text)[1];
 
   const res = await request(app)
@@ -86,7 +88,8 @@ function shoot(fields = {}) {
     ...fields,
   };
 
-  for (const [key, value] of Object.entries(body)) req.field(key, String(value));
+  for (const [key, value] of Object.entries(body))
+    req.field(key, String(value));
   return req;
 }
 
@@ -106,7 +109,11 @@ describe("POST /admin/themes/screenshot", () => {
       .post("/admin/themes/screenshot")
       .set("Cookie", csrfCookie)
       .type("form")
-      .send({ _csrf: token, mode: "generate", captureUrl: "https://93.184.216.34/" })
+      .send({
+        _csrf: token,
+        mode: "generate",
+        captureUrl: "https://93.184.216.34/",
+      })
       .expect(302);
   });
 
@@ -130,13 +137,18 @@ describe("POST /admin/themes/screenshot", () => {
     assert.equal(res.body.preview, `/media/tmp/${res.body.generatedFile}`);
     assert.equal(captured.length, 1);
     assert.equal(captured[0].url, "https://93.184.216.34/theme");
-    assert.equal(fs.existsSync(path.join(uploadDir, "tmp", res.body.generatedFile)), true);
+    assert.equal(
+      fs.existsSync(path.join(uploadDir, "tmp", res.body.generatedFile)),
+      true,
+    );
   });
 
   it("captures the whole page when the form asks for it", async () => {
     await build();
 
-    await shoot({ fullPage: "on" }).set("Accept", "application/json").expect(200);
+    await shoot({ fullPage: "on" })
+      .set("Accept", "application/json")
+      .expect(200);
 
     assert.equal(captured[0].options.fullPage, true);
   });
@@ -175,13 +187,22 @@ describe("POST /admin/themes/screenshot", () => {
     const res = await shoot().expect(200);
     const doc = new JSDOM(res.text).window.document;
 
-    assert.equal(doc.getElementById("upload-panel").classList.contains("hidden"), true);
-    assert.equal(doc.getElementById("generate-panel").classList.contains("hidden"), false);
+    assert.equal(
+      doc.getElementById("upload-panel").classList.contains("hidden"),
+      true,
+    );
+    assert.equal(
+      doc.getElementById("generate-panel").classList.contains("hidden"),
+      false,
+    );
     assert.equal(doc.getElementById("mode-generate").checked, true);
     assert.equal(doc.getElementById("image").hasAttribute("required"), false);
 
     const preview = doc.getElementById("capture-preview");
-    assert.match(preview.getAttribute("src"), /^\/media\/tmp\/[0-9a-f]{32}\.png$/);
+    assert.match(
+      preview.getAttribute("src"),
+      /^\/media\/tmp\/[0-9a-f]{32}\.png$/,
+    );
     assert.equal(preview.classList.contains("hidden"), false);
   });
 
@@ -193,7 +214,10 @@ describe("POST /admin/themes/screenshot", () => {
       .set("Accept", "application/json")
       .expect(200);
 
-    assert.equal(fs.existsSync(path.join(uploadDir, "tmp", first.body.generatedFile)), false);
+    assert.equal(
+      fs.existsSync(path.join(uploadDir, "tmp", first.body.generatedFile)),
+      false,
+    );
     assert.equal(fs.readdirSync(path.join(uploadDir, "tmp")).length, 1);
   });
 
@@ -242,7 +266,10 @@ describe("POST /admin/themes/screenshot", () => {
   it("throws away a capture that came out too large", async () => {
     await build({
       capture: async (url, destDir, name) => {
-        fs.writeFileSync(path.join(destDir, name), Buffer.concat([PNG, Buffer.alloc(6 * 1024 * 1024)]));
+        fs.writeFileSync(
+          path.join(destDir, name),
+          Buffer.concat([PNG, Buffer.alloc(6 * 1024 * 1024)]),
+        );
       },
     });
 
@@ -275,7 +302,7 @@ describe("POST /admin/themes/screenshot", () => {
     await shoot().attach("image", PNG, "shot.png").expect(404);
 
     const intoUploads = streams.mock.calls.filter(({ arguments: [file] }) =>
-      String(file).startsWith(uploadDir)
+      String(file).startsWith(uploadDir),
     );
     assert.equal(intoUploads.length, 0);
   });
@@ -300,8 +327,12 @@ describe("POST /admin/themes/screenshot", () => {
       },
     });
 
-    const first = shoot().set("Accept", "application/json").then((res) => res);
-    const second = shoot().set("Accept", "application/json").then((res) => res);
+    const first = shoot()
+      .set("Accept", "application/json")
+      .then((res) => res);
+    const second = shoot()
+      .set("Accept", "application/json")
+      .then((res) => res);
     await bothInside;
 
     try {
@@ -320,7 +351,10 @@ describe("POST /admin/themes/screenshot", () => {
   it("frees the reserved name when the capture cannot be read back", async () => {
     await build({
       capture: async (url, destDir, name) => {
-        fs.symlinkSync(path.join(destDir, "missing-target"), path.join(destDir, name));
+        fs.symlinkSync(
+          path.join(destDir, "missing-target"),
+          path.join(destDir, name),
+        );
       },
     });
 
@@ -368,6 +402,9 @@ describe("GET /media/tmp/:name", () => {
 
   it("refuses a name that is not a pending capture", async () => {
     await build();
-    await request(app).get("/media/tmp/notes.txt").set("Cookie", cookies()).expect(404);
+    await request(app)
+      .get("/media/tmp/notes.txt")
+      .set("Cookie", cookies())
+      .expect(404);
   });
 });

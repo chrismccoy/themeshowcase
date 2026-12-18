@@ -1,6 +1,5 @@
 const DEFAULT_MAX_ENTRIES = 10000;
 
-
 export function createLoginRateLimit({
   maxAttempts,
   windowMinutes,
@@ -28,7 +27,10 @@ export function createLoginRateLimit({
     if (entry && entry.count >= maxAttempts) {
       const waitMs = entry.firstAt + windowMs - at;
       res.set("Retry-After", String(Math.max(1, Math.ceil(waitMs / 1000))));
-      return res.status(429).type("txt").send("Too many attempts. Please wait and try again.");
+      return res
+        .status(429)
+        .type("txt")
+        .send("Too many attempts. Please wait and try again.");
     }
 
     return next();
@@ -43,7 +45,8 @@ export function createLoginRateLimit({
 
     if (!entry || at - entry.firstAt >= windowMs) {
       attempts.delete(key);
-      if (attempts.size >= maxEntries) attempts.delete(attempts.keys().next().value);
+      if (attempts.size >= maxEntries)
+        attempts.delete(attempts.keys().next().value);
       attempts.set(key, { count: 1, firstAt: at });
       return;
     }

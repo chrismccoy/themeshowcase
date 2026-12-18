@@ -16,7 +16,13 @@ export function createRouter({ config, themes, categories, capture, db }) {
   const admin = createAdminRouter({ config, themes, categories, capture, db });
   router.use("/admin", admin.router);
 
-  router.get("/media/tmp/:name", noStore, admin.allowList, admin.requireSignedIn, admin.tempMedia);
+  router.get(
+    "/media/tmp/:name",
+    noStore,
+    admin.allowList,
+    admin.requireSignedIn,
+    admin.tempMedia,
+  );
 
   router.use(notFound("not-found"));
 

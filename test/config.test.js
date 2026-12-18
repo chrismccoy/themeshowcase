@@ -17,7 +17,12 @@ describe("loadConfig", () => {
   });
 
   it("reads overrides from the environment", () => {
-    const cfg = loadConfig({ ...ADMIN, PORT: "8080", DATABASE_FILE: "/tmp/x.db", UPLOAD_DIR: "/tmp/up" });
+    const cfg = loadConfig({
+      ...ADMIN,
+      PORT: "8080",
+      DATABASE_FILE: "/tmp/x.db",
+      UPLOAD_DIR: "/tmp/up",
+    });
     assert.equal(cfg.port, 8080);
     assert.equal(cfg.databaseFile, "/tmp/x.db");
     assert.equal(cfg.uploadDir, "/tmp/up");
@@ -28,12 +33,21 @@ describe("loadConfig", () => {
   });
 
   it("reads MAX_IMAGE_BYTES", () => {
-    assert.equal(loadConfig({ ...ADMIN, MAX_IMAGE_BYTES: "1048576" }).maxImageBytes, 1048576);
+    assert.equal(
+      loadConfig({ ...ADMIN, MAX_IMAGE_BYTES: "1048576" }).maxImageBytes,
+      1048576,
+    );
   });
 
   it("rejects a MAX_IMAGE_BYTES that is not a positive whole number", () => {
-    assert.throws(() => loadConfig({ ...ADMIN, MAX_IMAGE_BYTES: "0" }), /MAX_IMAGE_BYTES/);
-    assert.throws(() => loadConfig({ ...ADMIN, MAX_IMAGE_BYTES: "lots" }), /MAX_IMAGE_BYTES/);
+    assert.throws(
+      () => loadConfig({ ...ADMIN, MAX_IMAGE_BYTES: "0" }),
+      /MAX_IMAGE_BYTES/,
+    );
+    assert.throws(
+      () => loadConfig({ ...ADMIN, MAX_IMAGE_BYTES: "lots" }),
+      /MAX_IMAGE_BYTES/,
+    );
   });
 
   it("rejects a non-numeric PORT rather than falling back silently", () => {
@@ -49,7 +63,10 @@ describe("loadConfig", () => {
   });
 
   it("rejects an absolute FALLBACK_IMAGE, which would leak a third-party origin", () => {
-    assert.throws(() => loadConfig({ ...ADMIN, FALLBACK_IMAGE: "https://cdn.test/a.png" }), /FALLBACK_IMAGE/);
+    assert.throws(
+      () => loadConfig({ ...ADMIN, FALLBACK_IMAGE: "https://cdn.test/a.png" }),
+      /FALLBACK_IMAGE/,
+    );
   });
 
   it("has no navigation links by default", () => {
@@ -57,7 +74,10 @@ describe("loadConfig", () => {
   });
 
   it("parses navigation links as label and address pairs", () => {
-    const cfg = loadConfig({ ...ADMIN, NAV_LINKS: "Github|https://github.test, Docs|https://docs.test" });
+    const cfg = loadConfig({
+      ...ADMIN,
+      NAV_LINKS: "Github|https://github.test, Docs|https://docs.test",
+    });
     assert.deepEqual(cfg.navLinks, [
       { label: "Github", href: "https://github.test" },
       { label: "Docs", href: "https://docs.test" },
@@ -65,7 +85,10 @@ describe("loadConfig", () => {
   });
 
   it("drops a navigation entry missing its address", () => {
-    assert.deepEqual(loadConfig({ ...ADMIN, NAV_LINKS: "Broken" }).navLinks, []);
+    assert.deepEqual(
+      loadConfig({ ...ADMIN, NAV_LINKS: "Broken" }).navLinks,
+      [],
+    );
   });
 
   it("carries no webfont settings at all", () => {
@@ -117,13 +140,20 @@ describe("loadConfig", () => {
       name: "Theme Previewer",
       icon: "fa-solid fa-swatchbook",
     });
-    const named = loadConfig({ ...ADMIN, BRAND_NAME: "Themes", BRAND_ICON: "fa-solid fa-star" });
+    const named = loadConfig({
+      ...ADMIN,
+      BRAND_NAME: "Themes",
+      BRAND_ICON: "fa-solid fa-star",
+    });
     assert.deepEqual(named.brand, { name: "Themes", icon: "fa-solid fa-star" });
   });
 
   it("marks production only when NODE_ENV says so", () => {
     assert.equal(loadConfig(ADMIN).isProduction, false);
-    assert.equal(loadConfig({ ...ADMIN, NODE_ENV: "production" }).isProduction, true);
+    assert.equal(
+      loadConfig({ ...ADMIN, NODE_ENV: "production" }).isProduction,
+      true,
+    );
   });
 });
 
@@ -158,32 +188,49 @@ describe("screenshot settings", () => {
   it("refuses a timeout that is not a positive whole number", () => {
     assert.throws(
       () => loadConfig({ ...ADMIN, SCREENSHOT_TIMEOUT_MS: "0" }),
-      /SCREENSHOT_TIMEOUT_MS/
+      /SCREENSHOT_TIMEOUT_MS/,
     );
   });
 
   it("refuses an on or off setting that is neither", () => {
-    assert.throws(() => loadConfig({ ...ADMIN, SCREENSHOT_ENABLED: "maybe" }), /SCREENSHOT_ENABLED/);
+    assert.throws(
+      () => loadConfig({ ...ADMIN, SCREENSHOT_ENABLED: "maybe" }),
+      /SCREENSHOT_ENABLED/,
+    );
   });
 });
 
 describe("loadConfig required settings", () => {
   it("refuses a required setting that is only whitespace", () => {
-    for (const name of ["ADMIN_USERNAME", "ADMIN_PASSWORD_HASH", "SESSION_SECRET"]) {
-      assert.throws(() => loadConfig({ ...ADMIN, [name]: "   " }), new RegExp(`${name} is required`));
+    for (const name of [
+      "ADMIN_USERNAME",
+      "ADMIN_PASSWORD_HASH",
+      "SESSION_SECRET",
+    ]) {
+      assert.throws(
+        () => loadConfig({ ...ADMIN, [name]: "   " }),
+        new RegExp(`${name} is required`),
+      );
     }
   });
 
   it("trims the whitespace around a required setting", () => {
-    assert.equal(loadConfig({ ...ADMIN, ADMIN_USERNAME: "  chris " }).adminUsername, "chris");
+    assert.equal(
+      loadConfig({ ...ADMIN, ADMIN_USERNAME: "  chris " }).adminUsername,
+      "chris",
+    );
   });
 
   it("refuses a session secret shorter than 32 characters, saying how long it must be", () => {
     assert.throws(
       () => loadConfig({ ...ADMIN, SESSION_SECRET: "x".repeat(31) }),
-      /SESSION_SECRET must be at least 32 characters/
+      /SESSION_SECRET must be at least 32 characters/,
     );
-    assert.equal(loadConfig({ ...ADMIN, SESSION_SECRET: "x".repeat(32) }).sessionSecret.length, 32);
+    assert.equal(
+      loadConfig({ ...ADMIN, SESSION_SECRET: "x".repeat(32) }).sessionSecret
+        .length,
+      32,
+    );
   });
 });
 
@@ -194,8 +241,13 @@ describe("loadConfig proxy and allow list", () => {
 
   it("refuses ADMIN_ALLOWED_IPS when TRUST_PROXY is only whitespace", () => {
     assert.throws(
-      () => loadConfig({ ...ADMIN, ADMIN_ALLOWED_IPS: "10.0.0.1", TRUST_PROXY: "  " }),
-      /ADMIN_ALLOWED_IPS needs TRUST_PROXY/
+      () =>
+        loadConfig({
+          ...ADMIN,
+          ADMIN_ALLOWED_IPS: "10.0.0.1",
+          TRUST_PROXY: "  ",
+        }),
+      /ADMIN_ALLOWED_IPS needs TRUST_PROXY/,
     );
   });
 
@@ -213,7 +265,11 @@ describe("loadConfig proxy and allow list", () => {
   });
 
   it("still strips the mapped prefix from a single address", () => {
-    const cfg = loadConfig({ ...ADMIN, TRUST_PROXY: "1", ADMIN_ALLOWED_IPS: "::ffff:10.0.0.1" });
+    const cfg = loadConfig({
+      ...ADMIN,
+      TRUST_PROXY: "1",
+      ADMIN_ALLOWED_IPS: "::ffff:10.0.0.1",
+    });
     assert.deepEqual(cfg.adminAllowedIps, ["10.0.0.1"]);
   });
 });

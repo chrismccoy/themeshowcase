@@ -90,29 +90,45 @@ describe("startScreenshot", () => {
 
   it("puts the captured picture in the preview without leaving the page", async () => {
     const window = mount({
-      reply: { ok: true, generatedFile: "abc.png", preview: "/media/tmp/abc.png" },
+      reply: {
+        ok: true,
+        generatedFile: "abc.png",
+        preview: "/media/tmp/abc.png",
+      },
     });
 
     window.document.getElementById("mode-generate").click();
     window.document.getElementById("generate-button").click();
     await settle();
 
-    assert.equal(window.document.getElementById("generated-file").value, "abc.png");
+    assert.equal(
+      window.document.getElementById("generated-file").value,
+      "abc.png",
+    );
     assert.equal(
       window.document.getElementById("capture-preview").getAttribute("src"),
-      "/media/tmp/abc.png"
+      "/media/tmp/abc.png",
     );
     assert.equal(
-      window.document.getElementById("capture-preview").classList.contains("hidden"),
-      false
+      window.document
+        .getElementById("capture-preview")
+        .classList.contains("hidden"),
+      false,
     );
-    assert.equal(window.document.getElementById("image").hasAttribute("required"), false);
+    assert.equal(
+      window.document.getElementById("image").hasAttribute("required"),
+      false,
+    );
   });
 
   it("asks the capture route for JSON and never sends the file field", async () => {
     const sent = [];
     const window = mount({
-      reply: { ok: true, generatedFile: "abc.png", preview: "/media/tmp/abc.png" },
+      reply: {
+        ok: true,
+        generatedFile: "abc.png",
+        preview: "/media/tmp/abc.png",
+      },
       sent,
     });
 
@@ -132,7 +148,11 @@ describe("startScreenshot", () => {
   it("sends the whole-page choice along with the address", async () => {
     const sent = [];
     const window = mount({
-      reply: { ok: true, generatedFile: "abc.png", preview: "/media/tmp/abc.png" },
+      reply: {
+        ok: true,
+        generatedFile: "abc.png",
+        preview: "/media/tmp/abc.png",
+      },
       sent,
     });
 
@@ -146,7 +166,11 @@ describe("startScreenshot", () => {
   it("leaves the whole-page field out when the box is unticked", async () => {
     const sent = [];
     const window = mount({
-      reply: { ok: true, generatedFile: "abc.png", preview: "/media/tmp/abc.png" },
+      reply: {
+        ok: true,
+        generatedFile: "abc.png",
+        preview: "/media/tmp/abc.png",
+      },
       sent,
     });
 
@@ -159,47 +183,68 @@ describe("startScreenshot", () => {
   });
 
   it("shows what went wrong and keeps the page", async () => {
-    const window = mount({ reply: { ok: false, error: "That address could not be reached." } });
+    const window = mount({
+      reply: { ok: false, error: "That address could not be reached." },
+    });
 
     window.document.getElementById("mode-generate").click();
     window.document.getElementById("generate-button").click();
     await settle();
 
-    assert.equal(window.document.getElementById("drop-error").classList.contains("hidden"), false);
+    assert.equal(
+      window.document.getElementById("drop-error").classList.contains("hidden"),
+      false,
+    );
     assert.equal(
       window.document.getElementById("drop-error-text").textContent,
-      "That address could not be reached."
+      "That address could not be reached.",
     );
     assert.equal(window.document.getElementById("generated-file").value, "");
   });
 
   it("drops the waiting capture when upload is chosen again", async () => {
     const window = mount({
-      reply: { ok: true, generatedFile: "abc.png", preview: "/media/tmp/abc.png" },
+      reply: {
+        ok: true,
+        generatedFile: "abc.png",
+        preview: "/media/tmp/abc.png",
+      },
     });
 
     window.document.getElementById("mode-generate").click();
     window.document.getElementById("generate-button").click();
     await settle();
-    assert.equal(window.document.getElementById("generated-file").value, "abc.png");
+    assert.equal(
+      window.document.getElementById("generated-file").value,
+      "abc.png",
+    );
 
     window.document.getElementById("mode-upload").click();
 
     assert.equal(window.document.getElementById("generated-file").value, "");
     assert.equal(
-      window.document.getElementById("capture-preview").classList.contains("hidden"),
-      true
+      window.document
+        .getElementById("capture-preview")
+        .classList.contains("hidden"),
+      true,
     );
-    assert.equal(window.document.getElementById("image").hasAttribute("required"), true);
+    assert.equal(
+      window.document.getElementById("image").hasAttribute("required"),
+      true,
+    );
   });
 
   it("does nothing on a form without the control", () => {
     const window = installDom("<body><form></form></body>");
-    assert.doesNotThrow(() => startScreenshot({ root: window.document, win: window }));
+    assert.doesNotThrow(() =>
+      startScreenshot({ root: window.document, win: window }),
+    );
   });
 
   it("clears an error from the other mode when the mode is switched", async () => {
-    const window = mount({ reply: { ok: false, error: "That address could not be reached." } });
+    const window = mount({
+      reply: { ok: false, error: "That address could not be reached." },
+    });
     const box = window.document.getElementById("drop-error");
 
     window.document.getElementById("mode-generate").click();
@@ -209,9 +254,13 @@ describe("startScreenshot", () => {
 
     window.document.getElementById("mode-upload").click();
     assert.equal(box.classList.contains("hidden"), true);
-    assert.equal(window.document.getElementById("drop-error-text").textContent, "");
+    assert.equal(
+      window.document.getElementById("drop-error-text").textContent,
+      "",
+    );
 
-    window.document.getElementById("drop-error-text").textContent = "That is not a picture.";
+    window.document.getElementById("drop-error-text").textContent =
+      "That is not a picture.";
     box.classList.remove("hidden");
     window.document.getElementById("mode-generate").click();
     assert.equal(box.classList.contains("hidden"), true);
@@ -220,7 +269,10 @@ describe("startScreenshot", () => {
 
 describe("startScreenshot when the capture route does not answer with a capture", () => {
   const text = (status, body) =>
-    new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
+    new Response(body, {
+      status,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
 
   async function generateWith(respond, options = {}) {
     const window = mount({ respond, ...options });
@@ -230,7 +282,8 @@ describe("startScreenshot when the capture route does not answer with a capture"
     return window;
   }
 
-  const shown = (window) => window.document.getElementById("drop-error-text").textContent;
+  const shown = (window) =>
+    window.document.getElementById("drop-error-text").textContent;
 
   it("says screenshots are off on the 404 text", async () => {
     const window = await generateWith(() => text(404, "Not found"));
@@ -240,7 +293,7 @@ describe("startScreenshot when the capture route does not answer with a capture"
 
   it("asks for a reload on the 403 CSRF text", async () => {
     const window = await generateWith(() =>
-      text(403, "Request could not be verified. Please try again.")
+      text(403, "Request could not be verified. Please try again."),
     );
     assert.match(shown(window), /could not be verified/);
     assert.match(shown(window), /reload/);
@@ -260,11 +313,18 @@ describe("startScreenshot when the capture route does not answer with a capture"
   });
 
   it("shows the server's own message from a 429 JSON answer", async () => {
-    const window = await generateWith(() =>
-      new Response(JSON.stringify({ ok: false, error: "Another screenshot is running." }), {
-        status: 429,
-        headers: { "content-type": "application/json" },
-      })
+    const window = await generateWith(
+      () =>
+        new Response(
+          JSON.stringify({
+            ok: false,
+            error: "Another screenshot is running.",
+          }),
+          {
+            status: 429,
+            headers: { "content-type": "application/json" },
+          },
+        ),
     );
     assert.equal(shown(window), "Another screenshot is running.");
   });
@@ -275,9 +335,14 @@ describe("startScreenshot when the capture route does not answer with a capture"
   });
 
   it("names the status for any other non-JSON answer", async () => {
-    const window = await generateWith(() => text(502, "<html>Bad gateway</html>"));
+    const window = await generateWith(() =>
+      text(502, "<html>Bad gateway</html>"),
+    );
     assert.match(shown(window), /502/);
-    assert.equal(window.document.getElementById("generate-button").disabled, false);
+    assert.equal(
+      window.document.getElementById("generate-button").disabled,
+      false,
+    );
   });
 });
 
@@ -301,7 +366,7 @@ describe("startScreenshot when the capture hangs", () => {
     assert.match(button.textContent, /Generate/);
     assert.match(
       window.document.getElementById("drop-error-text").textContent,
-      /took too long/
+      /took too long/,
     );
   });
 

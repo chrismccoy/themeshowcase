@@ -10,10 +10,13 @@ describe("reading an address", () => {
   });
 
   it("reads an IPv6 address, filling in what the double colon stands for", () => {
-    assert.deepEqual([...toBytes("::1")], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+    assert.deepEqual(
+      [...toBytes("::1")],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    );
     assert.deepEqual(
       [...toBytes("2001:db8::8a2e:370:7334")].slice(0, 4),
-      [0x20, 0x01, 0x0d, 0xb8]
+      [0x20, 0x01, 0x0d, 0xb8],
     );
   });
 
@@ -22,22 +25,46 @@ describe("reading an address", () => {
   });
 
   it("reads an IPv4 address written inside an IPv6 one", () => {
-    assert.deepEqual([...toBytes("2001:db8::203.0.113.4")].slice(12), [203, 0, 113, 4]);
+    assert.deepEqual(
+      [...toBytes("2001:db8::203.0.113.4")].slice(12),
+      [203, 0, 113, 4],
+    );
   });
 
   it("refuses an IPv4 address written before the double colon", () => {
-    for (const bad of ["1.2.3.4::", "1.2.3.4::1", "::1.2.3.4:1", "1:1.2.3.4::"]) {
+    for (const bad of [
+      "1.2.3.4::",
+      "1.2.3.4::1",
+      "::1.2.3.4:1",
+      "1:1.2.3.4::",
+    ]) {
       assert.equal(toBytes(bad), null, bad);
     }
   });
 
   it("still reads an IPv4 address that ends the address", () => {
-    assert.deepEqual([...toBytes("::ffff:1.2.3.4")].slice(10), [0xff, 0xff, 1, 2, 3, 4]);
-    assert.deepEqual([...toBytes("1:2:3:4:5:6:1.2.3.4")].slice(12), [1, 2, 3, 4]);
+    assert.deepEqual(
+      [...toBytes("::ffff:1.2.3.4")].slice(10),
+      [0xff, 0xff, 1, 2, 3, 4],
+    );
+    assert.deepEqual(
+      [...toBytes("1:2:3:4:5:6:1.2.3.4")].slice(12),
+      [1, 2, 3, 4],
+    );
   });
 
   it("refuses what is not an address", () => {
-    for (const bad of ["", "1.2.3", "1.2.3.4.5", "256.0.0.1", "1.2.3.04", "nonsense", "::1::2", "12345::1", "2001:db8:::1"]) {
+    for (const bad of [
+      "",
+      "1.2.3",
+      "1.2.3.4.5",
+      "256.0.0.1",
+      "1.2.3.04",
+      "nonsense",
+      "::1::2",
+      "12345::1",
+      "2001:db8:::1",
+    ]) {
       assert.equal(toBytes(bad), null, bad);
     }
   });
@@ -60,7 +87,10 @@ describe("reading an entry", () => {
   });
 
   it("clears the parts of the address the prefix does not cover", () => {
-    assert.deepEqual([...parseEntry("192.168.1.77/24").bytes], [192, 168, 1, 0]);
+    assert.deepEqual(
+      [...parseEntry("192.168.1.77/24").bytes],
+      [192, 168, 1, 0],
+    );
   });
 
   it("refuses a prefix longer than the address", () => {
@@ -115,6 +145,9 @@ describe("deciding what falls inside a range", () => {
   });
 
   it("says no to an address it could not read", () => {
-    assert.equal(inRange(parseEntry("192.168.1.0/24"), toBytes("nonsense")), false);
+    assert.equal(
+      inRange(parseEntry("192.168.1.0/24"), toBytes("nonsense")),
+      false,
+    );
   });
 });

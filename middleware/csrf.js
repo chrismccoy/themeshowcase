@@ -19,17 +19,28 @@ export function carriesCsrfToken(req) {
 }
 
 export function refuseForgery(res) {
-  return res.status(403).type("txt").send("Request could not be verified. Please try again.");
+  return res
+    .status(403)
+    .type("txt")
+    .send("Request could not be verified. Please try again.");
 }
 
-export function csrf({ isProduction = false, uploadPaths = ADMIN_UPLOAD_PATHS } = {}) {
+export function csrf({
+  isProduction = false,
+  uploadPaths = ADMIN_UPLOAD_PATHS,
+} = {}) {
   return function checkForgery(req, res, next) {
     const cookies = parseCookies(req.headers.cookie);
     let token = cookies[COOKIE_NAME];
 
     if (!token) {
       token = crypto.randomBytes(TOKEN_BYTES).toString("base64url");
-      const parts = [`${COOKIE_NAME}=${token}`, "Path=/", "HttpOnly", "SameSite=Lax"];
+      const parts = [
+        `${COOKIE_NAME}=${token}`,
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+      ];
       if (isProduction) parts.push("Secure");
       res.append("Set-Cookie", parts.join("; "));
     }
@@ -39,7 +50,9 @@ export function csrf({ isProduction = false, uploadPaths = ADMIN_UPLOAD_PATHS } 
     if (READ_METHODS.has(req.method.toUpperCase())) return next();
 
     if (/^multipart\//i.test(req.get("content-type") ?? "")) {
-      const onUploadRoute = uploadPaths.some((pattern) => pattern.test(req.path));
+      const onUploadRoute = uploadPaths.some((pattern) =>
+        pattern.test(req.path),
+      );
       const deferred = req.method.toUpperCase() === "POST" && onUploadRoute;
       return deferred ? next() : refuseForgery(res);
     }

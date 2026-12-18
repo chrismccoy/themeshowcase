@@ -50,7 +50,8 @@ function start(port) {
 async function waitFor(output, pattern) {
   const deadline = Date.now() + 8000;
   while (!pattern.test(output())) {
-    if (Date.now() > deadline) throw new Error(`Timed out waiting for ${pattern}: ${output()}`);
+    if (Date.now() > deadline)
+      throw new Error(`Timed out waiting for ${pattern}: ${output()}`);
     await new Promise((resolve) => setTimeout(resolve, 25));
   }
 }
@@ -79,7 +80,11 @@ describe("server.js", { timeout: 20000 }, () => {
       const { code } = await run.exited;
       assert.equal(code, 1, run.output());
       assert.match(run.output(), /could not start[\s\S]*EADDRINUSE/);
-      assert.doesNotMatch(run.output(), /listening/, "a failed start must not claim to listen");
+      assert.doesNotMatch(
+        run.output(),
+        /listening/,
+        "a failed start must not claim to listen",
+      );
     } finally {
       await new Promise((resolve) => held.server.close(resolve));
     }

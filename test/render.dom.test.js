@@ -16,11 +16,15 @@ const ADMIN = {
   SESSION_SECRET: "a-secret-for-tests-that-is-32-chars-long",
 };
 
-
 const CONFIG = loadConfig(ADMIN);
 
 const THEMES = [
-  { title: "Aurora", url: "https://aurora.test", category: "Blog", imageFile: "aurora.png" },
+  {
+    title: "Aurora",
+    url: "https://aurora.test",
+    category: "Blog",
+    imageFile: "aurora.png",
+  },
   {
     title: "Basalt",
     url: "https://basalt.test",
@@ -48,12 +52,20 @@ let render;
 beforeEach(async () => {
   await renderPage();
 
-  store = createStore({ themes: JSON.parse(document.getElementById("__THEMES__").textContent) });
-  render = createRenderer({ root: document, fallbackImage: CONFIG.fallbackImage });
+  store = createStore({
+    themes: JSON.parse(document.getElementById("__THEMES__").textContent),
+  });
+  render = createRenderer({
+    root: document,
+    fallbackImage: CONFIG.fallbackImage,
+  });
   render(store.getState(), null);
 });
 
-const rowIds = () => [...document.querySelectorAll("#theme-list [role=option]")].map((el) => el.dataset.id);
+const rowIds = () =>
+  [...document.querySelectorAll("#theme-list [role=option]")].map(
+    (el) => el.dataset.id,
+  );
 
 describe("the browser render matches what the server rendered", () => {
   it("starts from the server-rendered rows", () => {
@@ -61,7 +73,10 @@ describe("the browser render matches what the server rendered", () => {
   });
 
   it("leaves the active row marked after a no-op render", () => {
-    assert.equal(document.querySelector('[aria-selected="true"]').dataset.id, "1");
+    assert.equal(
+      document.querySelector('[aria-selected="true"]').dataset.id,
+      "1",
+    );
   });
 });
 
@@ -77,7 +92,10 @@ describe("filtering", () => {
     const prev = store.getState();
     store.dispatch({ type: "SET_QUERY", query: "cin" });
     render(store.getState(), prev);
-    assert.equal(document.querySelector("#theme-list .name").textContent.trim(), "Cinder");
+    assert.equal(
+      document.querySelector("#theme-list .name").textContent.trim(),
+      "Cinder",
+    );
   });
 
   it("shows the empty state when nothing matches", () => {
@@ -85,30 +103,49 @@ describe("filtering", () => {
     store.dispatch({ type: "SET_QUERY", query: "zzz" });
     render(store.getState(), prev);
     assert.deepEqual(rowIds(), []);
-    assert.ok((document.getElementById("theme-list").textContent).includes("No themes found"));
+    assert.ok(
+      document
+        .getElementById("theme-list")
+        .textContent.includes("No themes found"),
+    );
   });
 
   it("updates the filter summary line", () => {
     const prev = store.getState();
     store.dispatch({ type: "SET_CATEGORY", category: "Blog" });
     render(store.getState(), prev);
-    assert.equal(document.getElementById("filter-meta").textContent, "Showing 2 themes");
+    assert.equal(
+      document.getElementById("filter-meta").textContent,
+      "Showing 2 themes",
+    );
   });
 
   it("recounts the pills as the search narrows", () => {
     const prev = store.getState();
     store.dispatch({ type: "SET_QUERY", query: "aurora" });
     render(store.getState(), prev);
-    assert.equal(document.querySelector('[data-cat="Blog"] .count').textContent, "1");
-    assert.equal(document.querySelector('[data-cat="Portfolio"] .count').textContent, "0");
-    assert.equal(document.querySelector('[data-cat="Portfolio"]').disabled, true);
+    assert.equal(
+      document.querySelector('[data-cat="Blog"] .count').textContent,
+      "1",
+    );
+    assert.equal(
+      document.querySelector('[data-cat="Portfolio"] .count').textContent,
+      "0",
+    );
+    assert.equal(
+      document.querySelector('[data-cat="Portfolio"]').disabled,
+      true,
+    );
   });
 
   it("marks the chosen category pill as pressed", () => {
     const prev = store.getState();
     store.dispatch({ type: "SET_CATEGORY", category: "Blog" });
     render(store.getState(), prev);
-    assert.equal(document.querySelector('[data-cat="Blog"]').getAttribute("aria-pressed"), "true");
+    assert.equal(
+      document.querySelector('[data-cat="Blog"]').getAttribute("aria-pressed"),
+      "true",
+    );
   });
 });
 
@@ -120,9 +157,18 @@ describe("selection", () => {
     render(store.getState(), prev);
     mock.timers.tick(10_000);
     mock.timers.reset();
-    assert.equal(document.getElementById("preview-image").getAttribute("src"), "/media/theme/2");
-    assert.equal(document.getElementById("browser-url").textContent, "https://basalt.test");
-    assert.equal(document.getElementById("preview-label").textContent, "Basalt");
+    assert.equal(
+      document.getElementById("preview-image").getAttribute("src"),
+      "/media/theme/2",
+    );
+    assert.equal(
+      document.getElementById("browser-url").textContent,
+      "https://basalt.test",
+    );
+    assert.equal(
+      document.getElementById("preview-label").textContent,
+      "Basalt",
+    );
   });
 
   it("swaps the description with the theme", () => {
@@ -134,7 +180,7 @@ describe("selection", () => {
     mock.timers.reset();
     assert.equal(
       document.getElementById("preview-description").textContent,
-      "Dense and dark."
+      "Dense and dark.",
     );
   });
 
@@ -145,7 +191,10 @@ describe("selection", () => {
     render(store.getState(), prev);
     mock.timers.tick(10_000);
     mock.timers.reset();
-    assert.equal(document.getElementById("preview-description").textContent, "");
+    assert.equal(
+      document.getElementById("preview-description").textContent,
+      "",
+    );
   });
 
   it("repoints the address bar link when the theme changes", () => {
@@ -157,8 +206,11 @@ describe("selection", () => {
     mock.timers.reset();
     const link = document.getElementById("browser-url-link");
     assert.equal(link.getAttribute("href"), "https://basalt.test");
-    assert.ok((link.getAttribute("aria-label")).includes("Basalt"));
-    assert.equal(document.getElementById("browser-url-icon").classList.contains("hidden"), false);
+    assert.ok(link.getAttribute("aria-label").includes("Basalt"));
+    assert.equal(
+      document.getElementById("browser-url-icon").classList.contains("hidden"),
+      false,
+    );
   });
 
   it("repoints every demo control when the theme changes", () => {
@@ -168,10 +220,22 @@ describe("selection", () => {
     render(store.getState(), prev);
     mock.timers.tick(10_000);
     mock.timers.reset();
-    assert.equal(document.getElementById("demo-chip").getAttribute("href"), "https://basalt.test");
-    assert.equal(document.getElementById("demo-chip-text").textContent, "basalt.test");
-    assert.equal(document.getElementById("open-demo").getAttribute("href"), "https://basalt.test");
-    assert.equal(document.getElementById("copy-link").dataset.url, "https://basalt.test");
+    assert.equal(
+      document.getElementById("demo-chip").getAttribute("href"),
+      "https://basalt.test",
+    );
+    assert.equal(
+      document.getElementById("demo-chip-text").textContent,
+      "basalt.test",
+    );
+    assert.equal(
+      document.getElementById("open-demo").getAttribute("href"),
+      "https://basalt.test",
+    );
+    assert.equal(
+      document.getElementById("copy-link").dataset.url,
+      "https://basalt.test",
+    );
   });
 
   it("hides every demo control for a theme with no address", () => {
@@ -182,7 +246,11 @@ describe("selection", () => {
     mock.timers.tick(10_000);
     mock.timers.reset();
     for (const id of ["demo-chip", "open-demo", "copy-link"]) {
-      assert.equal(document.getElementById(id).classList.contains("hidden"), true, id);
+      assert.equal(
+        document.getElementById(id).classList.contains("hidden"),
+        true,
+        id,
+      );
     }
   });
 
@@ -196,7 +264,10 @@ describe("selection", () => {
     const link = document.getElementById("browser-url-link");
     assert.equal(link.hasAttribute("href"), false);
     assert.equal(link.hasAttribute("aria-label"), false);
-    assert.equal(document.getElementById("browser-url-icon").classList.contains("hidden"), true);
+    assert.equal(
+      document.getElementById("browser-url-icon").classList.contains("hidden"),
+      true,
+    );
   });
 
   it("points at the media route even for a theme whose file is missing", () => {
@@ -206,13 +277,16 @@ describe("selection", () => {
     render(store.getState(), prev);
     mock.timers.tick(10_000);
     mock.timers.reset();
-    assert.equal(document.getElementById("preview-image").getAttribute("src"), "/media/theme/3");
+    assert.equal(
+      document.getElementById("preview-image").getAttribute("src"),
+      "/media/theme/3",
+    );
   });
 
   it("crossfades over exactly the duration the markup declares", () => {
     const image = document.getElementById("preview-image");
     const declared = Number(image.dataset.transitionMs);
-    assert.ok((declared) > 0);
+    assert.ok(declared > 0);
 
     mock.timers.enable({ apis: ["setTimeout"] });
     const prev = store.getState();
@@ -230,7 +304,12 @@ describe("selection", () => {
     const prev = store.getState();
     store.dispatch({ type: "SELECT", id: "2" });
     render(store.getState(), prev);
-    assert.equal(document.getElementById("theme-list").getAttribute("aria-activedescendant"), "theme-2");
+    assert.equal(
+      document
+        .getElementById("theme-list")
+        .getAttribute("aria-activedescendant"),
+      "theme-2",
+    );
   });
 
   it("disables Prev on the first theme and Next on the last", () => {
@@ -254,7 +333,13 @@ describe("selection", () => {
   });
 
   it("escapes a hostile theme name rather than executing it", () => {
-    const evil = { id: "evil", name: "<img src=x onerror=window.__pwned=1>", category: "Blog", image: "", url: "" };
+    const evil = {
+      id: "evil",
+      name: "<img src=x onerror=window.__pwned=1>",
+      category: "Blog",
+      image: "",
+      url: "",
+    };
     const s = createStore({ themes: [...THEMES, evil] });
     const prev = s.getState();
     s.dispatch({ type: "SET_QUERY", query: "img" });
@@ -268,7 +353,9 @@ describe("selection", () => {
 
 describe("the theme count", () => {
   it("says 1 theme, not 1 themes, for a single theme", () => {
-    const s = createStore({ themes: [{ id: "9", name: "Solo", category: "Blog", url: "" }] });
+    const s = createStore({
+      themes: [{ id: "9", name: "Solo", category: "Blog", url: "" }],
+    });
     render(s.getState());
     assert.equal(document.getElementById("nav-count").textContent, "1 theme");
   });
@@ -284,7 +371,7 @@ describe("markup missing a required element", () => {
     document.getElementById("hero-count").remove();
     assert.throws(
       () => createRenderer({ root: document, fallbackImage: "" }),
-      /missing #progress, #hero-count\./
+      /missing #progress, #hero-count\./,
     );
   });
 });

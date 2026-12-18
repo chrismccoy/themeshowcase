@@ -13,31 +13,54 @@ describe("hashPassword", () => {
   });
 
   it("salts randomly, so the same password hashes differently each time", () => {
-    assert.notEqual(hashPassword("correct horse"), hashPassword("correct horse"));
+    assert.notEqual(
+      hashPassword("correct horse"),
+      hashPassword("correct horse"),
+    );
   });
 });
 
 describe("verifyPassword", () => {
   it("accepts the password it was made from", async () => {
-    assert.equal(await verifyPassword("correct horse", hashPassword("correct horse")), true);
+    assert.equal(
+      await verifyPassword("correct horse", hashPassword("correct horse")),
+      true,
+    );
   });
 
   it("refuses a different password", async () => {
-    assert.equal(await verifyPassword("wrong horse", hashPassword("correct horse")), false);
+    assert.equal(
+      await verifyPassword("wrong horse", hashPassword("correct horse")),
+      false,
+    );
   });
 
   it("refuses an empty password", async () => {
-    assert.equal(await verifyPassword("", hashPassword("correct horse")), false);
+    assert.equal(
+      await verifyPassword("", hashPassword("correct horse")),
+      false,
+    );
   });
 
   it("refuses a hash of the wrong shape rather than throwing", async () => {
-    for (const bad of ["", "nonsense", "scrypt$only-two", "bcrypt$a$b", "scrypt$$", null, undefined]) {
+    for (const bad of [
+      "",
+      "nonsense",
+      "scrypt$only-two",
+      "bcrypt$a$b",
+      "scrypt$$",
+      null,
+      undefined,
+    ]) {
       assert.equal(await verifyPassword("correct horse", bad), false);
     }
   });
 
   it("refuses a hash whose key is the wrong length", async () => {
-    assert.equal(await verifyPassword("correct horse", "scrypt$c2FsdA==$c2hvcnQ="), false);
+    assert.equal(
+      await verifyPassword("correct horse", "scrypt$c2FsdA==$c2hvcnQ="),
+      false,
+    );
   });
 
   it("leaves the event loop free while it derives the key", async () => {
@@ -48,9 +71,16 @@ describe("verifyPassword", () => {
     });
 
     const pending = verifyPassword("correct horse", hash);
-    assert.ok(pending instanceof Promise, "verifyPassword must return a promise");
+    assert.ok(
+      pending instanceof Promise,
+      "verifyPassword must return a promise",
+    );
     assert.equal(await pending, true);
-    assert.equal(ranMeanwhile, true, "other work must run while scrypt is busy");
+    assert.equal(
+      ranMeanwhile,
+      true,
+      "other work must run while scrypt is busy",
+    );
   });
 });
 

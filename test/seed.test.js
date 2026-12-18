@@ -1,7 +1,13 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  rmSync,
+} from "node:fs";
 import path from "node:path";
 import { openDatabase } from "../lib/db.js";
 import { projectCopy } from "./helpers/project-copy.js";
@@ -31,19 +37,23 @@ function workspace(setup = () => {}) {
 }
 
 function seed({ databaseFile, uploadDir }) {
-  return spawnSync(process.execPath, [path.join(copy.root, "scripts", "seed.js")], {
-    cwd: copy.root,
-    encoding: "utf8",
-    timeout: 15000,
-    env: {
-      PATH: process.env.PATH,
-      ADMIN_USERNAME: "chris",
-      ADMIN_PASSWORD_HASH: "scrypt$c2FsdA==$a2V5",
-      SESSION_SECRET: "a-secret-for-tests-that-is-32-chars-long",
-      DATABASE_FILE: databaseFile,
-      UPLOAD_DIR: uploadDir,
+  return spawnSync(
+    process.execPath,
+    [path.join(copy.root, "scripts", "seed.js")],
+    {
+      cwd: copy.root,
+      encoding: "utf8",
+      timeout: 15000,
+      env: {
+        PATH: process.env.PATH,
+        ADMIN_USERNAME: "chris",
+        ADMIN_PASSWORD_HASH: "scrypt$c2FsdA==$a2V5",
+        SESSION_SECRET: "a-secret-for-tests-that-is-32-chars-long",
+        DATABASE_FILE: databaseFile,
+        UPLOAD_DIR: uploadDir,
+      },
     },
-  });
+  );
 }
 
 function rows(databaseFile, sql) {
@@ -69,25 +79,34 @@ describe("scripts/seed.js", { timeout: 60000 }, () => {
 
   it("reuses categories that already exist instead of crashing", () => {
     const paths = workspace((db) => {
-      db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run("Blog", 1);
-      db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run("Recipes", 2);
+      db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run(
+        "Blog",
+        1,
+      );
+      db.prepare("INSERT INTO categories (name, position) VALUES (?, ?)").run(
+        "Recipes",
+        2,
+      );
     });
     const result = seed(paths);
     assert.equal(result.status, 0, result.stderr);
 
-    const categories = rows(paths.databaseFile, "SELECT name FROM categories ORDER BY position");
+    const categories = rows(
+      paths.databaseFile,
+      "SELECT name FROM categories ORDER BY position",
+    );
     assert.deepEqual(
       categories.map((row) => row.name),
-      ["Blog", "Recipes", "Portfolio", "Gallery"]
+      ["Blog", "Recipes", "Portfolio", "Gallery"],
     );
     const blogThemes = rows(
       paths.databaseFile,
       "SELECT themes.title FROM themes JOIN categories ON categories.id = themes.category_id" +
-        " WHERE categories.name = 'Blog' ORDER BY themes.title"
+        " WHERE categories.name = 'Blog' ORDER BY themes.title",
     );
     assert.deepEqual(
       blogThemes.map((row) => row.title),
-      ["Cinder", "Dune"]
+      ["Cinder", "Dune"],
     );
   });
 
@@ -98,14 +117,17 @@ describe("scripts/seed.js", { timeout: 60000 }, () => {
 
     const result = seed(paths);
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(readFileSync(path.join(paths.uploadDir, "aurora.svg"), "utf8"), "mine");
+    assert.equal(
+      readFileSync(path.join(paths.uploadDir, "aurora.svg"), "utf8"),
+      "mine",
+    );
   });
 
   it("leaves no image files behind when the transaction rolls back", () => {
     const paths = workspace((db) => {
       db.exec(
         "CREATE TRIGGER refuse_ember BEFORE INSERT ON themes WHEN NEW.title = 'Ember'" +
-          " BEGIN SELECT RAISE(ABORT, 'refused for the test'); END"
+          " BEGIN SELECT RAISE(ABORT, 'refused for the test'); END",
       );
     });
     const result = seed(paths);
@@ -113,7 +135,10 @@ describe("scripts/seed.js", { timeout: 60000 }, () => {
     assert.match(result.stderr, /refused for the test/);
 
     assert.equal(rows(paths.databaseFile, "SELECT id FROM themes").length, 0);
-    assert.equal(rows(paths.databaseFile, "SELECT id FROM categories").length, 0);
+    assert.equal(
+      rows(paths.databaseFile, "SELECT id FROM categories").length,
+      0,
+    );
     assert.deepEqual(readdirSync(paths.uploadDir), []);
   });
 });

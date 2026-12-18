@@ -24,7 +24,6 @@ import { createCapture } from "../lib/screenshot.js";
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-
 export function createAdminRouter({ config, themes, categories, capture, db }) {
   const router = express.Router();
 
@@ -42,8 +41,13 @@ export function createAdminRouter({ config, themes, categories, capture, db }) {
 
   const auth = createAuthController({ config, sessions, rateLimit });
   const dashboard = createDashboardController({ themes, categories });
-  const flash = createFlash(config.sessionSecret, { isProduction: config.isProduction });
-  const categoriesController = createCategoriesController({ categories, flash });
+  const flash = createFlash(config.sessionSecret, {
+    isProduction: config.isProduction,
+  });
+  const categoriesController = createCategoriesController({
+    categories,
+    flash,
+  });
 
   const uploadDir = path.resolve(rootDir, config.uploadDir);
   const upload = createUpload({ uploadDir, maxBytes: config.maxImageBytes });
@@ -84,7 +88,9 @@ export function createAdminRouter({ config, themes, categories, capture, db }) {
     themes,
   });
 
-  const allowList = adminAllowList(config.adminAllowedIps, { brand: config.brand });
+  const allowList = adminAllowList(config.adminAllowedIps, {
+    brand: config.brand,
+  });
 
   router.use(noStore);
   router.use(adminLocals(config));
@@ -109,32 +115,70 @@ export function createAdminRouter({ config, themes, categories, capture, db }) {
   router.post("/logout", requireAdmin(sessions), auth.logout);
 
   router.get("/categories", requireAdmin(sessions), categoriesController.list);
-  router.post("/categories", requireAdmin(sessions), categoriesController.create);
-  router.post("/categories/:id", requireAdmin(sessions), categoriesController.rename);
-  router.post("/categories/:id/delete", requireAdmin(sessions), categoriesController.remove);
+  router.post(
+    "/categories",
+    requireAdmin(sessions),
+    categoriesController.create,
+  );
+  router.post(
+    "/categories/:id",
+    requireAdmin(sessions),
+    categoriesController.rename,
+  );
+  router.post(
+    "/categories/:id/delete",
+    requireAdmin(sessions),
+    categoriesController.remove,
+  );
 
   router.post(
     "/themes/screenshot",
     requireAdmin(sessions),
     (req, res, next) => {
-      if (!config.screenshot.enabled) return res.status(404).type("txt").send("Not found");
+      if (!config.screenshot.enabled)
+        return res.status(404).type("txt").send("Not found");
       return next();
     },
     upload.middleware,
-    screenshot
+    screenshot,
   );
 
   router.get("/themes", requireAdmin(sessions), themesController.list);
   router.get("/themes/new", requireAdmin(sessions), themesController.newForm);
-  router.post("/themes", requireAdmin(sessions), upload.middleware, themesController.create);
-  router.get("/themes/:id/edit", requireAdmin(sessions), themesController.editForm);
-  router.post("/themes/:id", requireAdmin(sessions), upload.middleware, themesController.update);
-  router.post("/themes/:id/delete", requireAdmin(sessions), themesController.remove);
-  router.post("/themes/:id/move", requireAdmin(sessions), themesController.move);
+  router.post(
+    "/themes",
+    requireAdmin(sessions),
+    upload.middleware,
+    themesController.create,
+  );
+  router.get(
+    "/themes/:id/edit",
+    requireAdmin(sessions),
+    themesController.editForm,
+  );
+  router.post(
+    "/themes/:id",
+    requireAdmin(sessions),
+    upload.middleware,
+    themesController.update,
+  );
+  router.post(
+    "/themes/:id/delete",
+    requireAdmin(sessions),
+    themesController.remove,
+  );
+  router.post(
+    "/themes/:id/move",
+    requireAdmin(sessions),
+    themesController.move,
+  );
   router.post("/themes/:id/pin", requireAdmin(sessions), themesController.pin);
 
   router.use(
-    notFound("admin/not-found", (req) => ({ signedIn: isSignedIn(sessions, req), title: "Not found" }))
+    notFound("admin/not-found", (req) => ({
+      signedIn: isSignedIn(sessions, req),
+      title: "Not found",
+    })),
   );
 
   return {

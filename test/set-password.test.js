@@ -9,7 +9,7 @@ const script = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
   "scripts",
-  "set-password.js"
+  "set-password.js",
 );
 
 function piped(input) {

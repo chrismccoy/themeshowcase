@@ -26,10 +26,16 @@ let token;
 beforeEach(async () => {
   const db = freshDb(SAMPLE);
   categories = createCategoryRepository(db);
-  app = createApp({ config: CONFIG, themes: createThemeRepository(db), categories });
+  app = createApp({
+    config: CONFIG,
+    themes: createThemeRepository(db),
+    categories,
+  });
 
   const page = await request(app).get("/admin/login").expect(200);
-  csrfCookie = (page.headers["set-cookie"] ?? []).map((c) => c.split(";")[0]).join("; ");
+  csrfCookie = (page.headers["set-cookie"] ?? [])
+    .map((c) => c.split(";")[0])
+    .join("; ");
   token = /name="_csrf" value="([^"]+)"/.exec(page.text)[1];
 
   const res = await request(app)
@@ -47,7 +53,10 @@ beforeEach(async () => {
 const signedIn = (method, path) =>
   request(app)[method](path).set("Cookie", `${session}; ${csrfCookie}`);
 
-const post = (path, body) => signedIn("post", path).type("form").send({ _csrf: token, ...body });
+const post = (path, body) =>
+  signedIn("post", path)
+    .type("form")
+    .send({ _csrf: token, ...body });
 
 describe("GET /admin/categories", () => {
   it("lists every category with how many themes it holds", async () => {
@@ -62,7 +71,9 @@ describe("GET /admin/categories", () => {
   });
 
   it("turns one row into a confirm strip when asked", async () => {
-    const res = await signedIn("get", "/admin/categories?confirm=2").expect(200);
+    const res = await signedIn("get", "/admin/categories?confirm=2").expect(
+      200,
+    );
     assert.ok(res.text.includes("/admin/categories/2/delete"));
     assert.match(res.text, /Delete[\s\S]{0,40}Portfolio/);
   });
@@ -75,11 +86,15 @@ describe("GET /admin/categories", () => {
 
 describe("POST /admin/categories", () => {
   it("creates one and says so", async () => {
-    const res = await post("/admin/categories", { name: "Gallery" }).expect(302);
+    const res = await post("/admin/categories", { name: "Gallery" }).expect(
+      302,
+    );
     assert.equal(res.headers.location, "/admin/categories");
     assert.ok(categories.list().some((c) => c.name === "Gallery"));
 
-    const flash = (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("flash="));
+    const flash = (res.headers["set-cookie"] ?? []).find((c) =>
+      c.startsWith("flash="),
+    );
     const after = await request(app)
       .get("/admin/categories")
       .set("Cookie", `${session}; ${csrfCookie}; ${flash.split(";")[0]}`)
@@ -95,7 +110,9 @@ describe("POST /admin/categories", () => {
   it("refuses a name already in use, without a stack trace", async () => {
     const res = await post("/admin/categories", { name: "Blog" }).expect(302);
     assert.equal(categories.list().length, 2);
-    const flash = (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("flash="));
+    const flash = (res.headers["set-cookie"] ?? []).find((c) =>
+      c.startsWith("flash="),
+    );
     assert.ok(flash);
   });
 });
@@ -126,13 +143,17 @@ describe("POST /admin/categories/:id/delete", () => {
 
   it("says how many themes are in the way", async () => {
     const res = await post("/admin/categories/1/delete", {}).expect(302);
-    const flash = (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("flash="));
+    const flash = (res.headers["set-cookie"] ?? []).find((c) =>
+      c.startsWith("flash="),
+    );
     assert.match(decodeURIComponent(flash), /2/);
   });
 
   it("shows the refusal as a warning rather than as a success", async () => {
     const res = await post("/admin/categories/1/delete", {}).expect(302);
-    const flash = (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("flash="));
+    const flash = (res.headers["set-cookie"] ?? []).find((c) =>
+      c.startsWith("flash="),
+    );
     assert.match(decodeURIComponent(flash), /^flash=warn:/);
 
     const after = await request(app)
@@ -144,8 +165,12 @@ describe("POST /admin/categories/:id/delete", () => {
   });
 
   it("shows a success as a success", async () => {
-    const res = await post("/admin/categories", { name: "Gallery" }).expect(302);
-    const flash = (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("flash="));
+    const res = await post("/admin/categories", { name: "Gallery" }).expect(
+      302,
+    );
+    const flash = (res.headers["set-cookie"] ?? []).find((c) =>
+      c.startsWith("flash="),
+    );
     assert.match(decodeURIComponent(flash), /^flash=ok:/);
 
     const after = await request(app)
@@ -159,9 +184,21 @@ describe("POST /admin/categories/:id/delete", () => {
 describe("the guard", () => {
   it("keeps every category route to whoever is signed in", async () => {
     await request(app).get("/admin/categories").expect(302);
-    await request(app).post("/admin/categories").type("form").send({ name: "Sneaky" }).expect(403);
-    await request(app).post("/admin/categories/1").type("form").send({ name: "Sneaky" }).expect(403);
-    await request(app).post("/admin/categories/1/delete").type("form").send({}).expect(403);
+    await request(app)
+      .post("/admin/categories")
+      .type("form")
+      .send({ name: "Sneaky" })
+      .expect(403);
+    await request(app)
+      .post("/admin/categories/1")
+      .type("form")
+      .send({ name: "Sneaky" })
+      .expect(403);
+    await request(app)
+      .post("/admin/categories/1/delete")
+      .type("form")
+      .send({})
+      .expect(403);
     assert.equal(categories.list().length, 2);
     assert.equal(categories.findById(1).name, "Blog");
   });

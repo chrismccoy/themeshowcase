@@ -6,5 +6,8 @@ export function safeJson(value) {
     "\u2028": "\\u2028",
     "\u2029": "\\u2029",
   };
-  return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (c) => replacements[c]);
+  return JSON.stringify(value).replace(
+    /[<>&\u2028\u2029]/g,
+    (c) => replacements[c],
+  );
 }

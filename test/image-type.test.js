@@ -2,7 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { imageTypeOf } from "../lib/image-type.js";
 
-const starting = (...bytes) => Buffer.concat([Buffer.from(bytes), Buffer.alloc(64)]);
+const starting = (...bytes) =>
+  Buffer.concat([Buffer.from(bytes), Buffer.alloc(64)]);
 
 const PNG = starting(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
 const JPEG = starting(0xff, 0xd8, 0xff, 0xe0);
@@ -29,24 +30,44 @@ describe("imageTypeOf", () => {
   });
 
   it("names a JPEG", () => {
-    assert.deepEqual(imageTypeOf(JPEG), { mime: "image/jpeg", extension: "jpg" });
+    assert.deepEqual(imageTypeOf(JPEG), {
+      mime: "image/jpeg",
+      extension: "jpg",
+    });
   });
 
   it("names a GIF, both vintages", () => {
-    assert.deepEqual(imageTypeOf(GIF87), { mime: "image/gif", extension: "gif" });
-    assert.deepEqual(imageTypeOf(GIF89), { mime: "image/gif", extension: "gif" });
+    assert.deepEqual(imageTypeOf(GIF87), {
+      mime: "image/gif",
+      extension: "gif",
+    });
+    assert.deepEqual(imageTypeOf(GIF89), {
+      mime: "image/gif",
+      extension: "gif",
+    });
   });
 
   it("names a WebP", () => {
-    assert.deepEqual(imageTypeOf(WEBP), { mime: "image/webp", extension: "webp" });
+    assert.deepEqual(imageTypeOf(WEBP), {
+      mime: "image/webp",
+      extension: "webp",
+    });
   });
 
   it("names an AVIF", () => {
-    assert.deepEqual(imageTypeOf(AVIF), { mime: "image/avif", extension: "avif" });
+    assert.deepEqual(imageTypeOf(AVIF), {
+      mime: "image/avif",
+      extension: "avif",
+    });
   });
 
   it("refuses an SVG, whatever it calls itself", () => {
-    assert.equal(imageTypeOf(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')), null);
+    assert.equal(
+      imageTypeOf(
+        Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
+      ),
+      null,
+    );
   });
 
   it("refuses a program dressed up as a picture", () => {

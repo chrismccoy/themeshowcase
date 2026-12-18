@@ -29,7 +29,9 @@ let session;
 
 before(async () => {
   const page = await request(app).get("/admin/login").expect(200);
-  const cookie = (page.headers["set-cookie"] ?? []).map((c) => c.split(";")[0]).join("; ");
+  const cookie = (page.headers["set-cookie"] ?? [])
+    .map((c) => c.split(";")[0])
+    .join("; ");
   const token = /name="_csrf" value="([^"]+)"/.exec(page.text)[1];
 
   const res = await request(app)
@@ -66,7 +68,10 @@ describe("GET /admin", () => {
 
   it("offers a log out form carrying a forgery token", async () => {
     const res = await dashboard().expect(200);
-    assert.match(res.text, /action="\/admin\/logout"[\s\S]*?name="_csrf" value="[^"]+"/);
+    assert.match(
+      res.text,
+      /action="\/admin\/logout"[\s\S]*?name="_csrf" value="[^"]+"/,
+    );
   });
 
   it("asks not to be indexed", async () => {
@@ -76,8 +81,14 @@ describe("GET /admin", () => {
 
   it("counts the themes and the categories", async () => {
     const res = await dashboard().expect(200);
-    assert.match(res.text, /kpi-label">\s*Themes\s*<\/p>\s*<p class="kpi-value">\s*3\s*</);
-    assert.match(res.text, /kpi-label">\s*Categories\s*<\/p>\s*<p class="kpi-value">\s*2\s*</);
+    assert.match(
+      res.text,
+      /kpi-label">\s*Themes\s*<\/p>\s*<p class="kpi-value">\s*3\s*</,
+    );
+    assert.match(
+      res.text,
+      /kpi-label">\s*Categories\s*<\/p>\s*<p class="kpi-value">\s*2\s*</,
+    );
   });
 
   it("offers a way back to the public page", async () => {

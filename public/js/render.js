@@ -4,7 +4,11 @@ import {
   selectCategories,
   selectRows,
 } from "../../shared/store.js";
-import { buildCounters, themeCountText, EMPTY_ROWS_HTML } from "../../shared/view-model.js";
+import {
+  buildCounters,
+  themeCountText,
+  EMPTY_ROWS_HTML,
+} from "../../shared/view-model.js";
 import { themeItem, categoryPill } from "../../shared/templates.js";
 
 const DEFAULT_TEMPLATES = { themeItem, categoryPill };
@@ -34,9 +38,17 @@ const ELEMENT_IDS = {
   next: "next-btn",
 };
 
-export function createRenderer({ root, templates = DEFAULT_TEMPLATES, fallbackImage, transitionMs }) {
+export function createRenderer({
+  root,
+  templates = DEFAULT_TEMPLATES,
+  fallbackImage,
+  transitionMs,
+}) {
   const els = Object.fromEntries(
-    Object.entries(ELEMENT_IDS).map(([key, id]) => [key, root.getElementById(id)])
+    Object.entries(ELEMENT_IDS).map(([key, id]) => [
+      key,
+      root.getElementById(id),
+    ]),
   );
 
   const missing = Object.entries(ELEMENT_IDS)
@@ -63,7 +75,10 @@ export function createRenderer({ root, templates = DEFAULT_TEMPLATES, fallbackIm
     paintDemoLinks(active);
     els.category.textContent = active ? active.category : "";
     els.description.textContent = active ? (active.description ?? "") : "";
-    els.image.setAttribute("src", active ? active.image || fallbackImage : fallbackImage);
+    els.image.setAttribute(
+      "src",
+      active ? active.image || fallbackImage : fallbackImage,
+    );
     els.image.setAttribute("alt", active ? active.name : "");
   }
 
@@ -74,7 +89,10 @@ export function createRenderer({ root, templates = DEFAULT_TEMPLATES, fallbackIm
       els.browserLink.setAttribute("href", url);
       els.browserLink.setAttribute("target", "_blank");
       els.browserLink.setAttribute("rel", "noopener noreferrer");
-      els.browserLink.setAttribute("aria-label", `Open the ${active.name} demo in a new tab`);
+      els.browserLink.setAttribute(
+        "aria-label",
+        `Open the ${active.name} demo in a new tab`,
+      );
       els.demoChip.setAttribute("href", url);
       els.demoChip.setAttribute("target", "_blank");
       els.demoChip.setAttribute("rel", "noopener noreferrer");
@@ -125,7 +143,8 @@ export function createRenderer({ root, templates = DEFAULT_TEMPLATES, fallbackIm
     const listChanged =
       !prev ||
       state.activeId !== prev.activeId ||
-      (filtered !== selectFiltered(prev) && idsOf(filtered) !== idsOf(selectFiltered(prev)));
+      (filtered !== selectFiltered(prev) &&
+        idsOf(filtered) !== idsOf(selectFiltered(prev)));
 
     if (listChanged) {
       els.list.innerHTML = filtered.length
@@ -134,7 +153,9 @@ export function createRenderer({ root, templates = DEFAULT_TEMPLATES, fallbackIm
 
       if (active) {
         els.list.setAttribute("aria-activedescendant", `theme-${active.id}`);
-        const row = [...els.list.children].find((el) => el.dataset.id === active.id);
+        const row = [...els.list.children].find(
+          (el) => el.dataset.id === active.id,
+        );
         if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest" });
       } else {
         els.list.removeAttribute("aria-activedescendant");
